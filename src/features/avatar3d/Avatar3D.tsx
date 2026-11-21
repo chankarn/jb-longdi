@@ -1,0 +1,81 @@
+'use client';
+// Phase 2 spike: MPFB body + garments (.glb with morph targets) in React Three Fiber.
+// Rotation/zoom via OrbitControls; height/weight via morph influences; garment color from the DB (tints a grayscale tone map).
+import * as React from 'react';
+import * as THREE from 'three';
+import { Canvas } from '@react-three/fiber';
+import { ContactShadows, OrbitControls, useGLTF, useTexture } from '@react-three/drei';
+import { morphInfluences, TILE_M, type Morphs } from './morph';
+
+export interface Garment3D { slot: 'top' | 'bottom'; model: string; hex: string; material: string }
+
+const BODY = '/3d/body.glb';
+
+function applyMorphs(root: THREE.Object3D, m: Morphs) {
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.morphTargetDictionary || !mesh.morphTargetInfluences) return;
+    for (const [name, i] of Object.entries(mesh.morphTargetDictionary)) {
+      mesh.morphTargetInfluences[i] = (m as Record<string, number>)[name] ?? 0;
+    }
+  });
+}
+
+function Body({ morphs }: { morphs: Morphs }) {
+  const { scene } = useGLTF(BODY);
+  React.useLayoutEffect(() => {
+    scene.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.castShadow = true;
+      const mat = mesh.material as THREE.MeshStandardMaterial;
+      if (mat.map && mat.transparent) { mat.alphaTest = 0.4; mat.transparent = false; mat.depthWrite = true; } // hair/brows: cutout, no sorting artefacts
+    });
+  }, [scene]);
+  React.useLayoutEffect(() => applyMorphs(scene, morphs), [scene, morphs]);
+  return <primitive object={scene} />;
+}
+
+function useFabric(key: string, hex: string) {
+  const [tone, normal, rough] = useTexture([`/3d/materials/${key}/tone.webp`, `/3d/materials/${key}/normal.webp`, `/3d/materials/${key}/rough.webp`]);
+  return React.useMemo(() => {
+    const rep = 1 / (TILE_M[key] ?? 0.25);
+    for (const t of [tone, normal, rough]) {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true;
+    }
+    return new THREE.MeshStandardMaterial({
+      color: new THREE.Color(hex), map: tone, normalMap: normal, roughnessMap: rough, roughness: 1, metalness: 0,
+      side: THREE.DoubleSide, normalScale: new THREE.Vector2(1, 1),
+    });
+  }, [key, hex, tone, normal, rough]);
+}
+
+function GarmentMesh({ g, morphs }: { g: Garment3D; morphs: Morphs }) {
+  const { scene } = useGLTF(g.model);
+  const obj = React.useMemo(() => scene.clone(true), [scene]);
+  const material = useFabric(g.material, g.hex);
+  React.useLayoutEffect(() => {
+    obj.traverse((o) => { const mesh = o as THREE.Mesh; if (mesh.isMesh) { mesh.material = material; mesh.castShadow = true; } });
+  }, [obj, material]);
+  React.useLayoutEffect(() => applyMorphs(obj, morphs), [obj, morphs]);
+  return <primitive object={obj} />;
+}
+
+export default function Avatar3D({ heightCm, weightKg, garments }: { heightCm: number; weightKg: number; garments: Garment3D[] }) {
+  const morphs = React.useMemo(() => morphInfluences(heightCm, weightKg), [heightCm, weightKg]);
+  return (
+    <Canvas shadows dpr={[1, 2]} camera={{ position: [1.1, 1.25, 3.6], fov: 32 }} gl={{ antialias: true }}>
+      <hemisphereLight args={[0xfff4e8, 0x6b5a4a, 1.1]} />
+      <directionalLight position={[2.5, 4, 3]} intensity={2.2} castShadow shadow-mapSize={[1024, 1024]} />
+      <directionalLight position={[-3, 2, -2]} intensity={0.6} />
+      <React.Suspense fallback={null}>
+        <Body morphs={morphs} />
+        {garments.map((g) => <GarmentMesh key={g.slot} g={g} morphs={morphs} />)}
+      </React.Suspense>
+      <ContactShadows position={[0, 0, 0]} opacity={0.35} scale={3} blur={2.4} far={1.5} />
+      <OrbitControls target={[0, 0.95, 0]} enablePan={false} minDistance={1.2} maxDistance={6} minPolarAngle={0.3} maxPolarAngle={Math.PI / 2} />
+    </Canvas>
+  );
+}
+
+useGLTF.preload(BODY);

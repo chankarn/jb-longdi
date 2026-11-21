@@ -1,0 +1,40 @@
+{
+  "states": {
+    "base": [
+      0.5,
+      0.5
+    ],
+    "height_down": [
+      0.0,
+      0.5
+    ],
+    "height_up": [
+      1.0,
+      0.5
+    ],
+    "weight_down": [
+      0.5,
+      0.0
+    ],
+    "weight_up": [
+      0.5,
+      1.0
+    ]
+  },
+  "heights_m": {
+    "base": 1.6287,
+    "height_down": 1.273,
+    "height_up": 2.3304,
+    "weight_down": 1.6287,
+    "weight_up": 1.6287
+  },
+  "files": {
+    "body": 1314096,
+    "tee": 138460,
+    "pants": 119612
+  },
+  "faces": {
+    "tee": 1710,
+    "pants": 1278
+  }
+}

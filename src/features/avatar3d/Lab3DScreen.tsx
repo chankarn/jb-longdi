@@ -1,0 +1,76 @@
+'use client';
+// Phase 2 spike screen (/lab/3d): try the 3D avatar with profile height/weight, one T-shirt and one pair of pants.
+import * as React from 'react';
+import dynamic from 'next/dynamic';
+import { Card, Field, Select } from '@/components/ui';
+import { Slider } from '@/components/Slider';
+import { PillSwitch } from '@/components/PillSwitch';
+import type { Catalog } from '@/server/services/catalog';
+import type { Garment3D } from './Avatar3D';
+
+const Avatar3D = dynamic(() => import('./Avatar3D'), {
+  ssr: false,
+  loading: () => <div className="grid h-full place-items-center text-sm text-ink-mute">กำลังโหลดหุ่น 3D…</div>,
+});
+
+type Slot = { on: boolean; colorId: number; material: string };
+
+export function Lab3DScreen({ profile, catalog }: { profile: { heightCm: number; weightKg: number }; catalog: Pick<Catalog, 'colors' | 'materials'> }) {
+  const [h, setH] = React.useState(profile.heightCm);
+  const [w, setW] = React.useState(profile.weightKg);
+  const pick = (name: string) => catalog.colors.find((c) => c.nameEn?.toLowerCase() === name)?.id ?? catalog.colors[0].id;
+  const [top, setTop] = React.useState<Slot>({ on: true, colorId: pick('white'), material: 'fabric' });
+  const [bottom, setBottom] = React.useState<Slot>({ on: true, colorId: pick('navy'), material: 'denim' });
+  const hex = (id: number) => catalog.colors.find((c) => c.id === id)?.hex ?? '#888888';
+  const mats = (cat: string) => catalog.materials.filter((m) => m.categoryKeys.includes(cat));
+
+  const garments: Garment3D[] = [
+    ...(top.on ? [{ slot: 'top' as const, model: '/3d/garments/tee.glb', hex: hex(top.colorId), material: top.material }] : []),
+    ...(bottom.on ? [{ slot: 'bottom' as const, model: '/3d/garments/pants.glb', hex: hex(bottom.colorId), material: bottom.material }] : []),
+  ];
+
+  const slotControls = (label: string, cat: string, s: Slot, set: (s: Slot) => void) => (
+    <Card className="space-y-3 p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-ink">{label}</span>
+        <PillSwitch options={['ถอด', 'ใส่']} index={s.on ? 1 : 0} onChange={(i) => set({ ...s, on: i === 1 })} label={`ใส่${label}`} />
+      </div>
+      <Field label="สี">
+        <Select value={String(s.colorId)} onChange={(e) => set({ ...s, colorId: Number(e.target.value) })}>
+          {catalog.colors.map((c) => <option key={c.id} value={c.id}>{c.nameTh}</option>)}
+        </Select>
+      </Field>
+      <Field label="วัสดุ">
+        <Select value={s.material} onChange={(e) => set({ ...s, material: e.target.value })}>
+          {mats(cat).map((m) => <option key={m.key} value={m.key}>{m.nameTh}</option>)}
+        </Select>
+      </Field>
+    </Card>
+  );
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-xl font-bold text-ink">ทดลองหุ่น 3D</h1>
+        <p className="text-sm text-ink-soft">หน้าทดลองของ Phase 2 · ลากเพื่อหมุน · ถ่างนิ้วหรือเลื่อนลูกกลิ้งเพื่อซูม</p>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <Card className="h-[60vh] min-h-[420px] overflow-hidden p-0 lg:h-[72vh]">
+          <Avatar3D heightCm={h} weightKg={w} garments={garments} />
+        </Card>
+        <div className="space-y-4">
+          <Card className="space-y-4 p-4">
+            <Field label={`ส่วนสูง ${h} ซม.`} as="div">
+              <Slider min={140} max={210} value={h} onChange={setH} label="ส่วนสูง" format={(v) => `${v} ซม.`} />
+            </Field>
+            <Field label={`น้ำหนัก ${w} กก.`} as="div">
+              <Slider min={35} max={150} value={w} onChange={setW} label="น้ำหนัก" format={(v) => `${v} กก.`} />
+            </Field>
+          </Card>
+          {slotControls('เสื้อยืด', 'top', top, setTop)}
+          {slotControls('กางเกงขายาว', 'bottom', bottom, setBottom)}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -25,6 +25,10 @@ export async function deleteColor(db: Db, ownerId: number, id: number) {
   if (c.ownerId !== ownerId) throw new AppFailure('NOT_FOUND', 'ไม่พบสีนี้');
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(s.items).where(and(eq(s.items.ownerId, ownerId), or(eq(s.items.colorId, id), eq(s.items.secondaryColorId, id))));
   if (n > 0) throw new AppFailure('IN_USE', `สีนี้ยังใช้อยู่ ${n} ชิ้น`);
+  // trial pieces in saved outfits reference the color too (FK) → would otherwise fail with a DB error
+  const [{ m }] = await db.select({ m: sql<number>`count(distinct ${s.outfitItems.outfitId})::int` }).from(s.outfitItems).innerJoin(s.outfits, eq(s.outfits.id, s.outfitItems.outfitId))
+    .where(and(eq(s.outfits.ownerId, ownerId), or(eq(s.outfitItems.previewColorId, id), eq(s.outfitItems.previewSecondaryColorId, id))));
+  if (m > 0) throw new AppFailure('IN_USE', `สีนี้ยังใช้อยู่ในชิ้นทดลองของ ${m} ลุค`);
   await db.delete(s.colors).where(eq(s.colors.id, id));
   return { id };
 }

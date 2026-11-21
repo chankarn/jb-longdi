@@ -16,8 +16,8 @@ describe('US-01 run locally', () => {
     expect(read('src/app/api/health/route.ts')).toContain("db: 'up'");
   });
   it('US-01 AC3: DB failures show a Thai message, not a stack trace', () => {
-    const e = read('src/app/error.tsx');
-    expect(e).toContain("'เชื่อมต่อฐานข้อมูลไม่ได้'"); expect(e).toContain('ลองรัน docker compose up -d');
+    const e = read('src/app/DbDown.tsx') + read('src/app/(app)/layout.tsx');
+    expect(e).toContain('title="เชื่อมต่อฐานข้อมูลไม่ได้"'); expect(e).toContain('ลองรัน docker compose up -d'); expect(e).toContain('return <DbDown />');
   });
 });
 

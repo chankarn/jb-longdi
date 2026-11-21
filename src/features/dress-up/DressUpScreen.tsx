@@ -51,7 +51,7 @@ export function DressUpScreen({ catalog, items, profile, loadOutfit }: {
     let live = true;
     void (async () => {
       await dressUpStore().persist.rehydrate();
-      const removed = st().pruneMissing(new Set(items.map((i) => i.id)));
+      const removed = st().pruneMissing(new Map(items.map((i) => [i.id, i.categoryKey as Slot])));
       if (loadOutfit) {
         const cur = st();
         const hasWork = cur.dirty && Object.values(cur.slots).some(Boolean) && cur.outfitId !== loadOutfit.id;
@@ -135,7 +135,7 @@ export function DressUpScreen({ catalog, items, profile, loadOutfit }: {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl text-ink">แต่งตัว</h1>
         <div className="flex flex-wrap items-center gap-3">
-          <SegmentedControl label="มุมมอง" size="sm" value={view} onChange={(v) => st().setView(v)}
+          <SegmentedControl label="มุมมอง" value={view} onChange={(v) => st().setView(v)}
             options={[{ value: 'all', label: 'ทั้งชุด', icon: <Users size={14} /> }, { value: 'solo', label: 'ทีละชิ้น', icon: <User size={14} /> }]} />
           <Switch size="sm" label="โหมดทดลอง" checked={trial} onChange={(e) => st().setTrial(e.target.checked)} />
         </div>
@@ -184,7 +184,7 @@ export function DressUpScreen({ catalog, items, profile, loadOutfit }: {
                           ? <img src={`/uploads/${it.photoThumbPath}`} alt="" loading="lazy" className="h-full w-full object-cover" />
                           : <Swatch primary={it.color.hex} secondary={it.secondary?.hex} pattern={it.pattern} material={it.material} label={it.color.nameTh} />}
                       </span>
-                      <span className="block truncate text-[11px] font-medium text-ink">{it.name || it.styleNameTh}</span>
+                      <span className="block truncate text-xs font-medium text-ink">{it.name || it.styleNameTh}</span>
                       {on && <Check aria-hidden size={14} strokeWidth={3} className="absolute right-1 top-1 rounded-full bg-brand-600 p-0.5 text-white" />}
                     </Button>
                   );

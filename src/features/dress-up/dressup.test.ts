@@ -80,3 +80,14 @@ describe('US-17 random outfit', () => {
     expect(pickRandomOutfit(items, seededRng(42))).toEqual(pickRandomOutfit(items, seededRng(42)));
   });
 });
+
+describe('QA regressions (store)', () => {
+  it('US-13 AC4: an item whose category changed is taken off the old slot on load', () => {
+    const s = createDressUpStore(new Mem());
+    s.getState().toggle('top', { kind: 'item', itemId: 5 });
+    s.getState().toggle('shoes', { kind: 'item', itemId: 6 });
+    expect(s.getState().pruneMissing(new Map([[5, 'outer'], [6, 'shoes']]))).toBe(1);
+    expect(s.getState().slots.top).toBeUndefined();
+    expect(s.getState().slots.shoes).toEqual({ kind: 'item', itemId: 6 });
+  });
+});

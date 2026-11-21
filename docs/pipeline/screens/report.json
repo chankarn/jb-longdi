@@ -1,0 +1,462 @@
+[
+  {
+    "route": "/",
+    "label": "dress-up",
+    "viewport": "desktop",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\dress-up-desktop-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/wardrobe",
+    "label": "wardrobe",
+    "viewport": "desktop",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\wardrobe-desktop-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/wardrobe/new",
+    "label": "item-form",
+    "viewport": "desktop",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\item-form-desktop-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "5 text element(s) under 12px, e.g. <span.block> \"0/60 · ไม่บังคับ\", <span.ml-auto> \"0/10\", <span.block> \"ไม่เกิน 10 แท็ก แท็กละไม\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/outfits",
+    "label": "outfits",
+    "viewport": "desktop",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\outfits-desktop-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/stats",
+    "label": "stats",
+    "viewport": "desktop",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\stats-desktop-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off",
+      "clipped: <span.max-w-full> \"21\" text is cut off"
+    ],
+    "warnings": [],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/settings",
+    "label": "settings",
+    "viewport": "desktop",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\settings-desktop-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "2 text element(s) under 12px, e.g. <span.block> \"140–210 ซม.\", <span.block> \"35–150 กก.\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/settings/styles",
+    "label": "settings-styles",
+    "viewport": "desktop",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\settings-styles-desktop-light.png",
+    "problems": [
+      "overlap: <button.relative> \"5\" overlaps <svg> (81% of the smaller)",
+      "overlap: <button.relative> \"1\" overlaps <button.relative> \"1\" (71% of the smaller)",
+      "overlap: <button.relative> \"2\" overlaps <button.relative> \"2\" (71% of the smaller)",
+      "overlap: <button.relative> \"3\" overlaps <button.relative> \"3\" (71% of the smaller)",
+      "overlap: <button.relative> \"4\" overlaps <button.relative> \"4\" (71% of the smaller)",
+      "overlap: <button.relative> \"5\" overlaps <button.relative> \"5\" (71% of the smaller)",
+      "overlap: <button.relative> \"5\" overlaps <svg> (31% of the smaller)",
+      "overlap: <button.relative> \"1\" overlaps <button.relative> \"1\" (71% of the smaller)",
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/settings/deleted",
+    "label": "settings-deleted",
+    "viewport": "desktop",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\settings-deleted-desktop-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/",
+    "label": "dress-up",
+    "viewport": "mobile",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\dress-up-mobile-light.png",
+    "problems": [],
+    "warnings": [
+      "3 tap target(s) under 44px, e.g. <button.relative> \"ทั้งชุด\", <button.relative> \"ทีละชิ้น\", <button.inline-flex> \"ย่อคำแนะนำ\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/wardrobe",
+    "label": "wardrobe",
+    "viewport": "mobile",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\wardrobe-mobile-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "12 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <a> \"เพิ่มชิ้นงาน\", <button.inline-flex> \"เพิ่มชิ้นงาน\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/wardrobe/new",
+    "label": "item-form",
+    "viewport": "mobile",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\item-form-mobile-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "6 text element(s) under 12px, e.g. <span.block> \"0/60 · ไม่บังคับ\", <span.ml-auto> \"0/10\", <span.block> \"ไม่เกิน 10 แท็ก แท็กละไม\"",
+      "10 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <a.group> \"ตู้เสื้อผ้า\", <button.relative> \"เสื้อ\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/outfits",
+    "label": "outfits",
+    "viewport": "mobile",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\outfits-mobile-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "2 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <button.group> \"ทุกแท็ก\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/stats",
+    "label": "stats",
+    "viewport": "mobile",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\stats-mobile-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off",
+      "clipped: <span.max-w-full> \"21\" text is cut off"
+    ],
+    "warnings": [
+      "9 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <button.flex> \"กราฟ\", <button.flex> \"ตาราง\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/settings",
+    "label": "settings",
+    "viewport": "mobile",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\settings-mobile-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "2 text element(s) under 12px, e.g. <span.block> \"140–210 ซม.\", <span.block> \"35–150 กก.\"",
+      "5 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <button.relative> \"โปรไฟล์\", <button.relative> \"ทรง\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/settings/styles",
+    "label": "settings-styles",
+    "viewport": "mobile",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\settings-styles-mobile-light.png",
+    "problems": [
+      "overlap: <button.relative> \"5\" overlaps <svg> (81% of the smaller)",
+      "overlap: <button.relative> \"1\" overlaps <button.relative> \"1\" (71% of the smaller)",
+      "overlap: <button.relative> \"2\" overlaps <button.relative> \"2\" (71% of the smaller)",
+      "overlap: <button.relative> \"3\" overlaps <button.relative> \"3\" (71% of the smaller)",
+      "overlap: <button.relative> \"4\" overlaps <button.relative> \"4\" (71% of the smaller)",
+      "overlap: <button.relative> \"5\" overlaps <button.relative> \"5\" (71% of the smaller)",
+      "overlap: <button.relative> \"5\" overlaps <svg> (31% of the smaller)",
+      "overlap: <button.relative> \"1\" overlaps <button.relative> \"1\" (71% of the smaller)",
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "249 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <button.relative> \"โปรไฟล์\", <button.relative> \"ทรง\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/settings/deleted",
+    "label": "settings-deleted",
+    "viewport": "mobile",
+    "theme": "light",
+    "file": "docs\\pipeline\\screens\\settings-deleted-mobile-light.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "6 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <button.relative> \"โปรไฟล์\", <button.relative> \"ทรง\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/",
+    "label": "dress-up",
+    "viewport": "desktop",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\dress-up-desktop-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/wardrobe",
+    "label": "wardrobe",
+    "viewport": "desktop",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\wardrobe-desktop-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/wardrobe/new",
+    "label": "item-form",
+    "viewport": "desktop",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\item-form-desktop-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "5 text element(s) under 12px, e.g. <span.block> \"0/60 · ไม่บังคับ\", <span.ml-auto> \"0/10\", <span.block> \"ไม่เกิน 10 แท็ก แท็กละไม\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/outfits",
+    "label": "outfits",
+    "viewport": "desktop",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\outfits-desktop-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/stats",
+    "label": "stats",
+    "viewport": "desktop",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\stats-desktop-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off",
+      "clipped: <span.max-w-full> \"21\" text is cut off"
+    ],
+    "warnings": [],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/settings",
+    "label": "settings",
+    "viewport": "desktop",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\settings-desktop-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "2 text element(s) under 12px, e.g. <span.block> \"140–210 ซม.\", <span.block> \"35–150 กก.\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/settings/styles",
+    "label": "settings-styles",
+    "viewport": "desktop",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\settings-styles-desktop-dark.png",
+    "problems": [
+      "overlap: <button.relative> \"5\" overlaps <svg> (81% of the smaller)",
+      "overlap: <button.relative> \"1\" overlaps <button.relative> \"1\" (71% of the smaller)",
+      "overlap: <button.relative> \"2\" overlaps <button.relative> \"2\" (71% of the smaller)",
+      "overlap: <button.relative> \"3\" overlaps <button.relative> \"3\" (71% of the smaller)",
+      "overlap: <button.relative> \"4\" overlaps <button.relative> \"4\" (71% of the smaller)",
+      "overlap: <button.relative> \"5\" overlaps <button.relative> \"5\" (71% of the smaller)",
+      "overlap: <button.relative> \"5\" overlaps <svg> (31% of the smaller)",
+      "overlap: <button.relative> \"1\" overlaps <button.relative> \"1\" (71% of the smaller)",
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/settings/deleted",
+    "label": "settings-deleted",
+    "viewport": "desktop",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\settings-deleted-desktop-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/",
+    "label": "dress-up",
+    "viewport": "mobile",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\dress-up-mobile-dark.png",
+    "problems": [],
+    "warnings": [
+      "3 tap target(s) under 44px, e.g. <button.relative> \"ทั้งชุด\", <button.relative> \"ทีละชิ้น\", <button.inline-flex> \"ย่อคำแนะนำ\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/wardrobe",
+    "label": "wardrobe",
+    "viewport": "mobile",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\wardrobe-mobile-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "12 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <a> \"เพิ่มชิ้นงาน\", <button.inline-flex> \"เพิ่มชิ้นงาน\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/wardrobe/new",
+    "label": "item-form",
+    "viewport": "mobile",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\item-form-mobile-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "6 text element(s) under 12px, e.g. <span.block> \"0/60 · ไม่บังคับ\", <span.ml-auto> \"0/10\", <span.block> \"ไม่เกิน 10 แท็ก แท็กละไม\"",
+      "10 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <a.group> \"ตู้เสื้อผ้า\", <button.relative> \"เสื้อ\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/outfits",
+    "label": "outfits",
+    "viewport": "mobile",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\outfits-mobile-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "2 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <button.group> \"ทุกแท็ก\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/stats",
+    "label": "stats",
+    "viewport": "mobile",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\stats-mobile-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off",
+      "clipped: <span.max-w-full> \"21\" text is cut off"
+    ],
+    "warnings": [
+      "9 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <button.flex> \"กราฟ\", <button.flex> \"ตาราง\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/settings",
+    "label": "settings",
+    "viewport": "mobile",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\settings-mobile-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "2 text element(s) under 12px, e.g. <span.block> \"140–210 ซม.\", <span.block> \"35–150 กก.\"",
+      "5 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <button.relative> \"โปรไฟล์\", <button.relative> \"ทรง\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/settings/styles",
+    "label": "settings-styles",
+    "viewport": "mobile",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\settings-styles-mobile-dark.png",
+    "problems": [
+      "overlap: <button.relative> \"5\" overlaps <svg> (81% of the smaller)",
+      "overlap: <button.relative> \"1\" overlaps <button.relative> \"1\" (71% of the smaller)",
+      "overlap: <button.relative> \"2\" overlaps <button.relative> \"2\" (71% of the smaller)",
+      "overlap: <button.relative> \"3\" overlaps <button.relative> \"3\" (71% of the smaller)",
+      "overlap: <button.relative> \"4\" overlaps <button.relative> \"4\" (71% of the smaller)",
+      "overlap: <button.relative> \"5\" overlaps <button.relative> \"5\" (71% of the smaller)",
+      "overlap: <button.relative> \"5\" overlaps <svg> (31% of the smaller)",
+      "overlap: <button.relative> \"1\" overlaps <button.relative> \"1\" (71% of the smaller)",
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "249 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <button.relative> \"โปรไฟล์\", <button.relative> \"ทรง\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  },
+  {
+    "route": "/settings/deleted",
+    "label": "settings-deleted",
+    "viewport": "mobile",
+    "theme": "dark",
+    "file": "docs\\pipeline\\screens\\settings-deleted-mobile-dark.png",
+    "problems": [
+      "clipped: <a.sr-only> \"ข้ามไปเนื้อหา\" text is cut off"
+    ],
+    "warnings": [
+      "6 tap target(s) under 44px, e.g. <a.sr-only> \"ข้ามไปเนื้อหา\", <button.relative> \"โปรไฟล์\", <button.relative> \"ทรง\""
+    ],
+    "bodyFont": "Anuphan, \"Noto Sans Thai\", ui-sans-serif, system-ui, sans-serif"
+  }
+]

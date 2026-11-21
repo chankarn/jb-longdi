@@ -57,3 +57,7 @@ export async function restoreItemAction(id: number) {
 export async function purgeItemAction(id: number) {
   return guard('purgeItem', async () => { const r = await items.purgeItem(db, await getOwnerId(db), id); refresh(); return r; });
 }
+/** @stories US-04 */
+export async function deleteTagAction(id: number) {
+  return guard('deleteTag', async () => { const r = await items.deleteTag(db, await getOwnerId(db), id); refresh(); return r; });
+}

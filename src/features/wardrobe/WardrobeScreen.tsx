@@ -79,7 +79,7 @@ export function WardrobeScreen({ items, total, catalog, tags }: { items: ItemVie
             const desc = swatchLabel({ primary: it.color.nameTh, secondary: it.secondary?.nameTh });
             return (
               <li key={it.id} className="group relative overflow-hidden rounded-card bg-surface shadow-card transition hover:shadow-lift">
-                <div className="relative aspect-[4/5] bg-ink/[0.04]">
+                <div className="relative aspect-[4/5] bg-ink/[0.04]" data-allow-overlap>
                   {it.photoThumbPath ? (
                     <a href={`/uploads/${it.photoPath}`} onClick={(e) => { e.preventDefault(); setLightbox(photoIdx); }} className="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500" aria-label={`ดูรูปใหญ่: ${it.label}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}

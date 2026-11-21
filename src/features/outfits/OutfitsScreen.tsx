@@ -63,7 +63,7 @@ export function OutfitsScreen({ outfits, total, tags, tag, catalog, items, profi
           {outfits.map((o) => {
             const outfit = resolveOutfit(o.slots, itemMap, catalog);
             return (
-              <li key={o.id} className="relative flex flex-col overflow-hidden rounded-card bg-surface shadow-card">
+              <li key={o.id} className="relative flex flex-col overflow-hidden rounded-card bg-surface shadow-card" data-allow-overlap>
                 {o.missing.length > 0 && (
                   <Chip className="absolute left-2 top-2 z-10 gap-1 bg-warn-50 text-warn-700"><TriangleAlert aria-hidden size={12} /> ไม่ครบ</Chip>
                 )}

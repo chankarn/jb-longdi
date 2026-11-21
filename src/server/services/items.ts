@@ -178,3 +178,10 @@ export async function outfitCounts(db: Db, ids: number[]) {
 export async function listTags(db: Db, ownerId: number) {
   return db.select({ id: s.tags.id, name: s.tags.name }).from(s.tags).where(eq(s.tags.ownerId, ownerId)).orderBy(s.tags.name);
 }
+
+/** PRD §6: deleting a tag removes it from every item and outfit; items and outfits stay. */
+export async function deleteTag(db: Db, ownerId: number, id: number) {
+  const r = await db.delete(s.tags).where(and(eq(s.tags.id, id), eq(s.tags.ownerId, ownerId))).returning({ id: s.tags.id });
+  if (!r.length) throw new AppFailure('NOT_FOUND', 'ไม่พบแท็กนี้');
+  return { id };
+}

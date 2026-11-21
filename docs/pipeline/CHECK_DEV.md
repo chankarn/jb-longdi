@@ -1,5 +1,5 @@
-# check-dev — 2026-11-21T18:03:52.826Z
-Stories with a test that mentions them: 34/34 · test files: 12 · web UI: yes · server: no
+# check-dev — 2026-11-21T18:47:32.776Z
+Stories with a test that mentions them: 34/34 · test files: 13 · web UI: yes · server: no
 
 ## Errors
 none

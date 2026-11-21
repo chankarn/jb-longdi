@@ -29,7 +29,8 @@ export interface DressUpState extends DressUpData {
   load(outfit: { id: number | null; name: string | null; slots: Partial<Record<Slot, SlotPiece>> }): void;
   markSaved(id: number, name: string): void;
   replaceAll(slots: Partial<Record<Slot, SlotPiece>>): void;
-  pruneMissing(existingItemIds: Set<number>): number;
+  /** Drop item pieces that left the wardrobe; with a Map (id → category) also drop pieces now in the wrong slot. */
+  pruneMissing(existing: Set<number> | Map<number, Slot>): number;
 }
 
 export const STORAGE_KEY = 'longdi:dressup:v1';
@@ -55,7 +56,7 @@ export function createDressUpStore(storage?: Storage) {
       const next: Partial<Record<Slot, SlotPiece>> = {};
       for (const [k, p] of Object.entries(s) as [Slot, SlotPiece | undefined][]) {
         if (!p) continue;
-        if (p.kind === 'item' && !ids.has(p.itemId)) { removed++; continue; }
+        if (p.kind === 'item' && (!ids.has(p.itemId) || (ids instanceof Map && ids.get(p.itemId) !== k))) { removed++; continue; }
         next[k] = p;
       }
       if (removed) setState({ slots: next });

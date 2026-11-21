@@ -9,3 +9,7 @@
 ## K2 — screenshot checker false positives on animated kit parts
 - DonutChart center value (AnimatedNumber) reported as clipped while animating; SegmentedControl moving highlight reported as overlapping its buttons.
 - Suggest: `data-allow-overlap` on the highlight and a settled state before capture.
+
+## K3 — admin/ImagePicker: `accept` is hard-coded
+- `accept="image/png,image/jpeg,image/webp"` hides .heic (iPhone) and .avif files in the OS file dialog. Suggest an `accept` prop.
+- Workaround in ลองดิ: FileDrop with `accept="image/*,.heic,.heif,.avif"`.

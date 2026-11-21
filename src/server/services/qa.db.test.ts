@@ -36,3 +36,15 @@ describe('QA regressions', () => {
     expect((await fail(deleteTag(db, owner, tag.id))).code).toBe('NOT_FOUND');
   });
 });
+
+describe('AVIF upload [PRD-AMEND A3]', () => {
+  it('US-05 AC1: an AVIF photo is accepted and stored as webp + thumb', async () => {
+    const sharp = (await import('sharp')).default;
+    const { processUpload, discardUpload } = await import('../images');
+    const buf = await sharp({ create: { width: 900, height: 1200, channels: 3, background: '#9A4F2E' } }).avif().toBuffer();
+    const p = await processUpload(new File([buf], 'thgoods.avif', { type: 'image/avif' }));
+    const meta = await sharp((await import('node:fs')).readFileSync(p.tmpFull)).metadata();
+    expect(meta.format).toBe('webp');
+    await discardUpload(p);
+  });
+});

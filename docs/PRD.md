@@ -92,8 +92,8 @@ Prototype: skip — a UI kit provides the look and the screenshots at the /dev c
 - AC7: Given เปลี่ยนหมวดหลังเลือกทรงไปแล้ว When หมวดใหม่ไม่มีทรงเดิม Then ช่องทรงถูกล้างให้เลือกใหม่
 
 **US-05 อัปโหลดรูปจริง**
-- AC1: Given ฟอร์มชิ้นงาน When เลือกไฟล์ jpg, png, webp หรือ heic ขนาดไม่เกิน 10 MB Then ระบบเก็บรูปเป็น webp ด้านยาวไม่เกิน 1600 px และรูปย่อด้านยาว 400 px ไว้ใน `./uploads/` DB เก็บแค่ path
-- AC2: Given ไฟล์ใหญ่กว่า 10 MB หรือนามสกุลอื่น When เลือก Then ไม่อัปโหลด และขึ้น "รองรับ jpg, png, webp, heic ไม่เกิน 10 MB"
+- AC1: Given ฟอร์มชิ้นงาน When เลือกไฟล์ jpg, png, webp, heic หรือ avif ขนาดไม่เกิน 10 MB [amend A3] Then ระบบเก็บรูปเป็น webp ด้านยาวไม่เกิน 1600 px และรูปย่อด้านยาว 400 px ไว้ใน `./uploads/` DB เก็บแค่ path
+- AC2: Given ไฟล์ใหญ่กว่า 10 MB หรือนามสกุลอื่น When เลือก Then ไม่อัปโหลด และขึ้น "รองรับ jpg, png, webp, heic, avif ไม่เกิน 10 MB" [amend A3]
 - AC3: Given ไฟล์ heic ที่ระบบแปลงไม่ได้ When อัปโหลด Then ขึ้น "แปลงไฟล์ HEIC ไม่ได้ ลองส่งเป็น jpg" และข้อมูลอื่นในฟอร์มยังอยู่ครบ
 - AC4: Given ชิ้นที่มีรูปอยู่แล้ว When เปลี่ยนรูปหรือลบรูปแล้วบันทึก Then ไฟล์เก่าใน `./uploads/` ถูกลบ
 - AC5: รูปเปิดผ่าน URL แบบ relative (`/uploads/...`) เปิดจากมือถือในวง LAN ได้

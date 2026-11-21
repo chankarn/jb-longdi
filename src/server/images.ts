@@ -12,7 +12,7 @@ sharp.cache(false);
 
 export const uploadRoot = () => path.resolve(process.env.UPLOAD_DIR ?? './uploads');
 
-type Kind = 'jpeg' | 'png' | 'webp' | 'heic';
+type Kind = 'jpeg' | 'png' | 'webp' | 'heic' | 'avif';
 
 /** Detect the real type from magic bytes (never trust the extension). */
 export function sniff(buf: Buffer): Kind | null {
@@ -20,6 +20,7 @@ export function sniff(buf: Buffer): Kind | null {
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpeg';
   if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
   if (buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') return 'webp';
+  if (buf.toString('ascii', 4, 8) === 'ftyp' && /^(avif|avis)$/.test(buf.toString('ascii', 8, 12))) return 'avif'; // sharp decodes AVIF natively
   if (buf.toString('ascii', 4, 8) === 'ftyp' && /^(heic|heix|hevc|hevx|mif1|msf1|heim|heis)$/.test(buf.toString('ascii', 8, 12))) return 'heic';
   return null;
 }

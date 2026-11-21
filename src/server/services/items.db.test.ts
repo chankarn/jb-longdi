@@ -103,7 +103,7 @@ describe('items', () => {
   });
   it('US-05 AC2, US-05 AC3: non-image bytes are rejected; nothing is left in uploads/tmp', async () => {
     const e = await fail(processUpload(new File([Buffer.from('not an image at all')], 'x.jpg')));
-    expect(e.message).toBe('รองรับ jpg, png, webp, heic ไม่เกิน 10 MB');
+    expect(e.message).toBe('รองรับ jpg, png, webp, heic, avif ไม่เกิน 10 MB');
     const fake = Buffer.concat([Buffer.from('\0\0\0\x18ftypheic', 'binary'), Buffer.alloc(64)]);
     expect((await fail(processUpload(new File([fake], 'x.heic')))).message).toBe('แปลงไฟล์ HEIC ไม่ได้ ลองส่งเป็น jpg');
     const tmp = path.join(uploadRoot(), 'tmp');

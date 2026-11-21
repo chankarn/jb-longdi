@@ -58,3 +58,4 @@
 - [dev] ก้อน 3: SVG ที่เหลือ 46 ไฟล์สร้างจากชิ้นส่วนร่วม (คอเสื้อ แขน ชายเสื้อ รูปขา) ด้วยสคริปต์ชั่วคราว แล้วเก็บเป็นไฟล์ SVG ธรรมดา แก้ทีละไฟล์ได้ (รวม 58 ไฟล์)
 - [dev] backup/restore ใช้ adm-zip (zip + unzip ตัวเดียว) แทน archiver · restore ปฏิเสธถ้าพอร์ต 3500 ยังเปิดอยู่ และกัน zip-slip
 - [qa] QA round 1 (docs/QA_REPORT.md): แก้ B1 หน้า DB ล่มแสดงข้อความถูกต้องด้วยการเช็กฝั่ง server ใน `(app)/layout.tsx`, B2 ลบสีที่ชิ้นทดลองในลุคใช้อยู่, B3 ถอดชิ้นที่เปลี่ยนหมวดออกจากชุดค้าง, B4 ขนาดตัวอักษร/ปุ่มบนมือถือ · gap ที่เหลือ: i18n ภาษาอังกฤษ, tap target ของ kit (KIT_ISSUES K1), ปุ่มลบแท็กใน UI
+- [dev][DEVIATION] ฟอร์มชิ้นงานใช้ `FileDrop` ของ kit แทน `admin/ImagePicker` — why: ImagePicker ฝัง accept png/jpeg/webp ทำให้หน้าต่างเลือกไฟล์ซ่อน .heic/.avif · เพิ่มรองรับ AVIF (sharp อ่านได้เอง) ตาม amend A3 · แจ้งคลังใน KIT_ISSUES K3

@@ -81,8 +81,10 @@ export function fieldErrors(err: z.ZodError): Record<string, string> {
 }
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
-export const UPLOAD_EXT = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'] as const;
-export const UPLOAD_MSG = 'รองรับ jpg, png, webp, heic ไม่เกิน 10 MB';
+export const UPLOAD_EXT = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'avif'] as const;
+/** File-picker filter: image/* plus explicit extensions some OSes do not map to image/* (HEIC on Windows). */
+export const UPLOAD_ACCEPT = 'image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif';
+export const UPLOAD_MSG = 'รองรับ jpg, png, webp, heic, avif ไม่เกิน 10 MB';
 
 /** Client-side pre-check of a picked file (server re-checks magic bytes). */
 export function checkUploadFile(f: { name: string; size: number }): string | null {

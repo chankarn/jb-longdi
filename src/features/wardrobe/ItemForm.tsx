@@ -10,12 +10,12 @@ import { Combobox } from '@/components/Combobox';
 import { Select } from '@/components/Select';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { TagInput } from '@/components/TagInput';
-import { ImagePicker } from '@/components/admin/ImagePicker';
+import { FileDrop } from '@/components/FileDrop';
 import { LoadingButton, type LoadingStatus } from '@/components/Loading';
 import { useShortcut } from '@/components/Kbd';
 import { confirmDialog, toast } from '@/components/feedback';
 import { Swatch, swatchLabel } from '@/features/avatar/Swatch';
-import { checkUploadFile, type ItemInput, type MaterialKey, type PatternKey } from '@/lib/validation';
+import { checkUploadFile, MAX_UPLOAD_BYTES, UPLOAD_ACCEPT, type ItemInput, type MaterialKey, type PatternKey } from '@/lib/validation';
 import { createItemAction, softDeleteItemAction, updateItemAction } from '@/server/actions/items';
 import type { Catalog, CatalogColor } from '@/server/services/catalog';
 import type { ItemView } from '@/server/services/items';
@@ -187,20 +187,34 @@ export function ItemForm({ catalog, item, tagSuggestions, prefill }: { catalog: 
             <div className="hidden aspect-[4/5] lg:block">{preview}</div>
             <p className="text-sm text-ink-soft">{style ? style.nameTh : 'ยังไม่ได้เลือกทรง'}{form.fitId ? ` · ${catalog.fits.find((f) => f.id === form.fitId)?.nameTh}` : ''}</p>
           </SectionCard>
-          <SectionCard title="รูปจริง" hint="ไม่บังคับ · jpg, png, webp, heic ไม่เกิน 10 MB" icon={<ImageIcon size={18} />}>
+          <SectionCard title="รูปจริง" hint="ไม่บังคับ · jpg, png, webp, heic, avif ไม่เกิน 10 MB" icon={<ImageIcon size={18} />}>
             <div data-field="photo">
               <Field label="รูป" as="div" error={errors.photo}>
-                <ImagePicker
-                  label="รูปชิ้นงาน" value={photoView}
-                  resolveUrl={(v) => v}
-                  upload={async (file) => {
-                    const msg = checkUploadFile(file);
-                    if (msg) throw new Error(msg);
-                    setPhoto(file); setRemovePhoto(false); setErrors((e) => ({ ...e, photo: '' }));
-                    return URL.createObjectURL(file);
-                  }}
-                  onChange={(v) => { if (v == null) { setPhoto(null); setRemovePhoto(!!item?.photoPath); } setPhotoView(v); }}
-                />
+                {photoView ? (
+                  <div className="space-y-2">
+                    <div className="relative h-52 overflow-hidden rounded-xl border border-ink/10 bg-paper">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={photoView} alt="รูปชิ้นงาน" className="h-full w-full object-contain"
+                        onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                      {photo && <p className="absolute inset-x-0 bottom-0 truncate bg-surface/85 px-2 py-1 text-xs text-ink-soft">{photo.name}</p>}
+                    </div>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => { setPhoto(null); setRemovePhoto(!!item?.photoPath); setPhotoView(null); }}>
+                      <Trash2 size={14} /> เอารูปออก
+                    </Button>
+                  </div>
+                ) : (
+                  // kit FileDrop (ImagePicker hard-codes png/jpeg/webp, which hides .heic/.avif in the OS dialog)
+                  <FileDrop
+                    accept={UPLOAD_ACCEPT} maxSize={MAX_UPLOAD_BYTES} maxFiles={1} multiple={false} hint="ลากรูปมาวาง หรือกดเพื่อเลือก (มือถือ: ถ่ายใหม่หรือเลือกจากคลังภาพ)"
+                    upload={async (file) => {
+                      const msg = checkUploadFile(file);
+                      if (msg) throw new Error(msg);
+                      setPhoto(file); setRemovePhoto(false); setErrors((e) => ({ ...e, photo: '' }));
+                      setPhotoView(URL.createObjectURL(file));
+                      return file.name;
+                    }}
+                  />
+                )}
               </Field>
             </div>
           </SectionCard>

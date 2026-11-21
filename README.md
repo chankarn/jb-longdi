@@ -39,6 +39,18 @@ npm run dev
 | `npm run test:unit` | เฉพาะ unit tests (ไม่ต้องมี DB) |
 | `npm run db:generate` | สร้าง migration ใหม่จาก `src/db/schema.ts` |
 | `npm run db:migrate` / `npm run db:seed` | อัปเดตตาราง / ลงข้อมูลตั้งต้น (รันซ้ำได้) |
+| `npm run db:seed:demo` | ลงของตัวอย่าง 22 ชิ้น + 4 ลุค (เฉพาะตู้ที่ยังว่าง) |
+| `npm run backup` | สร้าง `backups/longdi-YYYYMMDD-HHmm.zip` (DB + รูป) เก็บ 8 ไฟล์ล่าสุด |
+| `npm run restore -- backups/<ไฟล์>.zip` | กู้คืน DB และรูปจาก backup (ปิดแอปก่อน) |
+| `npm run avatar:build` | รวม SVG ใน `public/avatar/` เป็น registry (รันเองตอน dev/build) |
+
+## Backup
+
+แนะนำ `npm run backup` สัปดาห์ละครั้ง และก่อนลงของจำนวนมาก แล้วก๊อปไฟล์ zip ไปเก็บที่อื่น (ไดรฟ์อื่น / cloud ส่วนตัว)
+
+## หุ่น 2D
+
+ไฟล์ SVG อยู่ใน `public/avatar/` (viewBox `0 0 400 900`, class ที่ใช้ได้: `fill-primary`, `fill-secondary`, `fill-sole`, `fill-stitch`, `av-line`) แก้ไฟล์แล้ว `npm run avatar:build` หรือรีสตาร์ต dev
 
 ## ปัญหาที่พบบ่อย
 

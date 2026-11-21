@@ -53,3 +53,4 @@ docs/pipeline/.base_commit
 docs/pipeline/run-*.log
 docs/pipeline/node_modules
 /uploads-test/
+/.tmp/

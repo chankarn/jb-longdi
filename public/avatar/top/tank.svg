@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 900">
+  <g data-region="torso">
+    <path class="fill-primary" d="M150 360 L170 356 Q200 410 230 356 L250 360 L262 420 L266 470 L270 532 L130 532 L134 470 L138 420 Z"/>
+    <path class="fill-secondary" d="M170 356 Q200 410 230 356 L234 360 Q200 418 166 360 Z"/>
+  </g>
+</svg>

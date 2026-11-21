@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 900">
+  <g data-region="feet">
+    <path class="fill-primary" d="M150 840 L194 840 L196 852 L148 852 Z"/>
+    <path class="fill-primary" d="M250 840 L206 840 L204 852 L252 852 Z"/>
+    <path class="fill-sole" d="M144 850 L200 850 L200 860 L144 860 Z"/>
+    <path class="fill-sole" d="M256 850 L200 850 L200 860 L256 860 Z"/>
+  </g>
+</svg>

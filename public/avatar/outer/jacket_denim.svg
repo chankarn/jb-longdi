@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 900">
+  <g data-region="arms">
+    <path class="fill-primary" d="M128 358 L100 372 L92 520 L118 526 L134 412 Z"/>
+    <path class="fill-primary" d="M272 358 L300 372 L308 520 L282 526 L266 412 Z"/>
+    <path class="fill-secondary" d="M92 508 L119 514 L118 528 L91 522 Z"/>
+    <path class="fill-secondary" d="M308 508 L281 514 L282 528 L309 522 Z"/>
+  </g>
+  <g data-region="torso">
+    <path class="fill-primary" d="M122 360 Q156 350 180 348 L194 470 L192 522 L126 522 L130 470 Z"/>
+    <path class="fill-primary" d="M278 360 Q244 350 220 348 L206 470 L208 522 L274 522 L270 470 Z"/>
+    <path class="fill-secondary" d="M180 346 L194 400 L168 392 L158 356 Z"/>
+    <path class="fill-secondary" d="M220 346 L206 400 L232 392 L242 356 Z"/>
+    <path class="av-line" fill="none" d="M146 404 L180 404 L180 440 L146 440 Z"/>
+    <path class="av-line" fill="none" d="M254 404 L220 404 L220 440 L254 440 Z"/>
+    <path class="av-line" fill="none" d="M128 470 L192 470"/>
+    <path class="av-line" fill="none" d="M272 470 L208 470"/>
+    <path class="fill-secondary" d="M126 508 L192 508 L192 522 L126 522 Z"/>
+    <path class="fill-secondary" d="M274 508 L208 508 L208 522 L274 522 Z"/>
+  </g>
+</svg>

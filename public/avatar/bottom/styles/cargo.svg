@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 900">
+  <g data-region="legs">
+    <path class="av-line" fill="none" d="M148 526 L252 526"/>
+    <path class="av-line" fill="none" d="M200 526 L200 584"/>
+    <path class="av-line" fill="none" d="M138 650 L166 650 L166 700 L138 700 Z"/>
+    <path class="av-line" fill="none" d="M262 650 L234 650 L234 700 L262 700 Z"/>
+    <path class="fill-secondary" d="M138 650 L166 650 L166 660 L138 660 Z"/>
+    <path class="fill-secondary" d="M262 650 L234 650 L234 660 L262 660 Z"/>
+  </g>
+</svg>

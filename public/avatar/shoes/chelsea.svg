@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 900">
+  <g data-region="feet">
+    <path class="fill-primary" d="M160 800 L190 800 L192 832 L196 854 Q166 860 144 856 Q142 842 158 834 Z"/>
+    <path class="fill-primary" d="M240 800 L210 800 L208 832 L204 854 Q234 860 256 856 Q258 842 242 834 Z"/>
+    <path class="fill-sole" d="M144 855 Q170 862 197 855 L197 861 L144 861 Z"/>
+    <path class="fill-sole" d="M256 855 Q230 862 203 855 L203 861 L256 861 Z"/>
+    <path class="fill-secondary" d="M184 806 L190 806 L191 832 L185 832 Z"/>
+    <path class="fill-secondary" d="M216 806 L210 806 L209 832 L215 832 Z"/>
+  </g>
+</svg>

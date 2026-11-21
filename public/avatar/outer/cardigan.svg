@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 900">
+  <g data-region="arms">
+    <path class="fill-primary" d="M130 360 L100 374 L90 526 L118 532 L134 412 Z"/>
+    <path class="fill-primary" d="M270 360 L300 374 L310 526 L282 532 L266 412 Z"/>
+    <path class="fill-secondary" d="M90 514 L118 520 L118 534 L89 528 Z"/>
+    <path class="fill-secondary" d="M310 514 L282 520 L282 534 L311 528 Z"/>
+  </g>
+  <g data-region="torso">
+    <path class="fill-primary" d="M122 360 Q156 350 180 348 L196 470 L194 548 L126 548 L130 470 Z"/>
+    <path class="fill-primary" d="M278 360 Q244 350 220 348 L204 470 L206 548 L274 548 L270 470 Z"/>
+    <path class="fill-secondary" d="M180 348 L196 470 L194 548 L188 548 L190 470 L174 352 Z"/>
+    <path class="fill-secondary" d="M220 348 L204 470 L206 548 L212 548 L210 470 L226 352 Z"/>
+    <circle class="fill-secondary" cx="190" cy="420" r="2.5"/>
+    <circle class="fill-secondary" cx="190" cy="456" r="2.5"/>
+    <circle class="fill-secondary" cx="190" cy="492" r="2.5"/>
+    <circle class="fill-secondary" cx="190" cy="528" r="2.5"/>
+    <circle class="fill-secondary" cx="210" cy="420" r="2.5"/>
+    <circle class="fill-secondary" cx="210" cy="456" r="2.5"/>
+    <circle class="fill-secondary" cx="210" cy="492" r="2.5"/>
+    <circle class="fill-secondary" cx="210" cy="528" r="2.5"/>
+  </g>
+</svg>

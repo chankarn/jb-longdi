@@ -19,3 +19,6 @@ export const getProfile = async () => colors.getProfile(db, await owner());
 import * as outfitsSvc from '../services/outfits';
 export const listOutfits = async (tag?: string) => outfitsSvc.listOutfits(db, await owner(), { tag });
 export const getOutfit = async (id: number) => outfitsSvc.getOutfit(db, await owner(), id);
+
+import * as statsSvc from '../services/stats';
+export const getStats = async () => statsSvc.getStats(db, await owner());

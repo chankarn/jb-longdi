@@ -8,6 +8,7 @@ import { Button, Chip } from '@/components/ui';
 import { AdminPageHeader, FilterSelect } from '@/components/admin/kit';
 import { RowMenu } from '@/components/admin/RowMenu';
 import { EmptyState } from '@/components/EmptyState';
+import { Carousel } from '@/components/Carousel';
 import { confirmDialog, toast } from '@/components/feedback';
 import { formatDate } from '@/lib/utils';
 import { Avatar } from '@/features/avatar/Avatar';
@@ -44,6 +45,20 @@ export function OutfitsScreen({ outfits, total, tags, tag, catalog, items, profi
           ? <EmptyState card title="ยังไม่มีลุค" description="แต่งตัวแล้วกดบันทึกลุค" action={<Link href="/"><Button size="sm">ไปแต่งตัว</Button></Link>} />
           : <EmptyState card title="ไม่พบลุคที่มีแท็กนี้" action={<Button size="sm" variant="outline" onClick={() => router.replace(path)}>ล้างตัวกรอง</Button>} />
       ) : (
+        <>
+        {!tag && outfits.length >= 4 && (
+          <section aria-label="แก้ไขล่าสุด" className="space-y-2">
+            <h2 className="font-display text-base text-ink">แก้ไขล่าสุด</h2>
+            <Carousel label="ลุคที่แก้ไขล่าสุด" perView={{ 0: 2, 768: 3, 1280: 5 }} arrows dots={false}>
+              {outfits.slice(0, 6).map((o) => (
+                <Link key={o.id} href={`/?outfit=${o.id}`} className="block rounded-card bg-brand-50 p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" aria-label={`แต่งต่อ ${o.name}`}>
+                  <span className="block h-40"><Avatar outfit={resolveOutfit(o.slots, itemMap, catalog)} heightCm={profile.heightCm} weightKg={profile.weightKg} size="thumb" className="mx-auto" label={`ลุค ${o.name}`} /></span>
+                  <span className="block truncate pt-1 text-center text-sm text-ink">{o.name}</span>
+                </Link>
+              ))}
+            </Carousel>
+          </section>
+        )}
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4" aria-label="ลุค">
           {outfits.map((o) => {
             const outfit = resolveOutfit(o.slots, itemMap, catalog);
@@ -69,6 +84,7 @@ export function OutfitsScreen({ outfits, total, tags, tag, catalog, items, profi
             );
           })}
         </ul>
+        </>
       )}
     </div>
   );

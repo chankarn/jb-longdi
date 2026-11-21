@@ -17,10 +17,11 @@
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",
     "avatar:build": "tsx scripts/build-avatar-registry.ts",
-    "db:seed:demo": "tsx src/db/seed.ts --demo"
+    "db:seed:demo": "tsx src/db/seed.ts --demo",
+    "backup": "tsx scripts/backup.ts",
+    "restore": "tsx scripts/restore.ts"
   },
   "dependencies": {
-    "archiver": "^8.0.0",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "framer-motion": "^14.14.0",
@@ -40,11 +41,12 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
-    "@types/archiver": "^8.0.0",
+    "@types/adm-zip": "^0.5.8",
     "@types/node": "^22.20.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "^2.1.9",
+    "adm-zip": "^0.6.1",
     "autoprefixer": "^10.7.0",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",

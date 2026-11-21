@@ -5,7 +5,8 @@ import { makeDb, type Db } from './client';
 import { counts, seedCatalog } from './seed-lib';
 import { getOwnerId } from '@/server/owner';
 import { getCatalog } from '@/server/services/catalog';
-import { createItem } from '@/server/services/items';
+import { createItem, listItems, softDeleteItem } from '@/server/services/items';
+import { listOutfits, saveOutfit } from '@/server/services/outfits';
 import { createColor } from '@/server/services/colors';
 import { processUpload } from '@/server/images';
 import type { ItemInput } from '@/lib/validation';
@@ -51,12 +52,32 @@ async function seedDemo(db: Db) {
   console.log(`demo: added ${list.length} item(s)`);
 }
 
+/** Demo outfits (UXUI §7): complete, with warnings, with a trial piece, and one that becomes incomplete. Skipped if they exist. */
+async function seedDemoOutfits(db: Db) {
+  const owner = await getOwnerId(db);
+  const existing = await listOutfits(db, owner);
+  if (existing.some((o) => o.name === 'ไปทำงานวันจันทร์')) { console.log('demo outfits: skipped'); return; }
+  const items = await listItems(db, owner, { cat: [], style: [], color: [], tag: [], q: '' });
+  const c = await getCatalog(db, owner);
+  const find = (styleKey: string) => items.find((i) => i.styleKey === styleKey)?.id;
+  const it = (styleKey: string) => { const id = find(styleKey); return id ? { kind: 'item' as const, itemId: id } : undefined; };
+  await saveOutfit(db, owner, { name: 'ไปทำงานวันจันทร์', tags: ['ใส่ทำงาน'], slots: { top: it('shirt_oxford'), bottom: it('chino'), shoes: it('loafer') } });
+  await saveOutfit(db, owner, { name: 'เสาร์ชิลๆ', tags: ['เที่ยว'], slots: { top: it('tshirt_crew'), outer: it('blazer'), bottom: it('cargo'), shoes: it('slide') } });
+  const turtle = c.styles.find((s) => s.key === 'turtleneck')!.id;
+  const burgundy = c.colors.find((x) => x.nameTh === 'แดงเลือดนก')!.id;
+  await saveOutfit(db, owner, { name: 'ลองคอเต่า', tags: [], slots: { top: { kind: 'preview', styleId: turtle, colorId: burgundy, pattern: 'plain', material: 'knit' }, outer: it('jacket_leather'), bottom: it('jeans'), shoes: it('chelsea') } });
+  const old = await saveOutfit(db, owner, { name: 'ลุคเก่า', tags: [], slots: { top: it('polo_knit'), bottom: it('jogger'), shoes: it('running') } });
+  const polo = find('polo_knit');
+  if (polo && old) await softDeleteItem(db, owner, polo);
+  console.log('demo outfits: added 4 (the polo is soft-deleted so "ลุคเก่า" shows as incomplete)');
+}
+
 async function main() {
   const { db, client } = makeDb(process.env.DATABASE_URL!);
   try {
     await seedCatalog(db);
     console.log('seeded', await counts(db));
-    if (process.argv.includes('--demo')) await seedDemo(db);
+    if (process.argv.includes('--demo')) { await seedDemo(db); await seedDemoOutfits(db); }
   } finally { await client.end(); }
 }
 main().catch((e) => { console.error(e); process.exit(1); });

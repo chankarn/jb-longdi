@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 900">
+  <g data-region="arms">
+    <path class="fill-primary" d="M134 362 L106 376 L96 520 L118 524 L134 410 Z"/>
+    <path class="fill-primary" d="M266 362 L294 376 L304 520 L282 524 L266 410 Z"/>
+    <path class="fill-secondary" d="M96 508 L119 512 L118 526 L95 522 Z"/>
+    <path class="fill-secondary" d="M304 508 L281 512 L282 526 L305 522 Z"/>
+  </g>
+  <g data-region="torso">
+    <path class="fill-primary" d="M128 362 Q164 352 184 352 L184 326 L216 326 L216 352 Q236 352 272 362 L266 470 L270 536 L130 536 L134 470 Z"/>
+    <path class="fill-secondary" d="M184 336 L216 336 L216 350 L184 350 Z"/>
+    <path class="av-line" fill="none" d="M200 350 L200 536"/>
+    <circle class="fill-secondary" cx="204" cy="370" r="2.5"/>
+    <circle class="fill-secondary" cx="204" cy="410" r="2.5"/>
+    <circle class="fill-secondary" cx="204" cy="450" r="2.5"/>
+    <circle class="fill-secondary" cx="204" cy="490" r="2.5"/>
+    <circle class="fill-secondary" cx="204" cy="530" r="2.5"/>
+  </g>
+</svg>

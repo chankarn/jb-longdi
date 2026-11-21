@@ -48,3 +48,9 @@
 - [dev] ชั้น service (`src/server/services/*`) รับ `db` เป็นพารามิเตอร์ Server Actions เป็นแค่ wrapper — why: DB tests เรียก service ตรงกับฐาน test ได้โดยไม่ต้องมี Next runtime
 - [dev] filter ของหน้าตู้ทำใน memory หลังโหลดชิ้นที่ active ของ owner — why: ≤ 2,000 ชิ้นตาม §9 และใช้ตรรกะเดียวกับ unit test (`matchesFilter`) — revisit เมื่อเกิน threshold ใน §13
 - [dev] ฟอร์มส่งรูปพร้อมข้อมูลใน FormData เดียว; ImagePicker ของ kit ใช้ object URL แสดงตัวอย่างก่อนบันทึก
+- [dev] ก้อน 2: SVG ชุดแรก 12 ไฟล์ (หุ่นฐาน, เสื้อยืดคอกลม, เชิ้ต Oxford, ฮู้ด, เบลเซอร์, ทรงขา straight/wide, ยีนส์, ชิโน่, ชิโน่สั้น, ผ้าใบ low-top, โลฟเฟอร์) ทรงที่เหลือใช้รูปทรงสำรองของหมวดจนถึงก้อน 3 (US-28 AC4)
+- [dev] class ใน SVG ใช้ `av-line` แทน `outline` — why: `outline` ชนกับ utility ของ Tailwind ทำให้เบราว์เซอร์วาดกรอบรอบเส้น มี test กันชื่อ class ที่ไม่อยู่ในรายการ
+- [dev] หุ่นสัดส่วน: แกนตั้งยืดทั้งตัวรอบพื้น (ความยาว = ส่วนสูง) แกนนอกยืดแยก `data-region` (torso=อก, arms=ไหล่, legs=สะโพก) + ย่อทั้งตัวถ้าล้นกรอบ
+- [design][DEVIATION] หน้าลุคยังไม่มีแถว Carousel "แก้ไขล่าสุด" (UXUI §4.4) ใช้กริดอย่างเดียว — why: ลุคยังน้อย ค่อยเพิ่มในก้อน 3 ถ้าลุค ≥ 4
+- [design] หน้าแต่งตัว: 3 คอลัมน์ที่ xl, 2 คอลัมน์ที่ lg (แผงคำแนะนำอยู่ใต้หุ่น) — why: ที่ 1024 px คอลัมน์กลางแคบเกินไปจนหุ่นหาย
+- [dev] "เพิ่มลงตู้" จากโหมดทดลอง → `/wardrobe/new?style=&fit=&color=&secondary=&pattern=&material=` กรอกฟอร์มไว้ให้ (US-18 AC4)

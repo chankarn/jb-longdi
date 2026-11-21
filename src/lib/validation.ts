@@ -90,3 +90,25 @@ export function checkUploadFile(f: { name: string; size: number }): string | nul
   if (!(UPLOAD_EXT as readonly string[]).includes(ext) || f.size > MAX_UPLOAD_BYTES || f.size === 0) return UPLOAD_MSG;
   return null;
 }
+
+// ---------- outfits (US-19) ----------
+const slotPieceSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('item'), itemId: z.number().int().positive() }),
+  z.object({
+    kind: z.literal('preview'), styleId: z.number().int().positive(), fitId: z.number().int().positive().nullable().optional(),
+    colorId: z.number().int().positive(), secondaryColorId: z.number().int().positive().nullable().optional(),
+    pattern: z.enum(PATTERN_KEYS).default('plain'), material: z.enum(MATERIAL_KEYS).default('fabric'),
+  }),
+]);
+export const OUTFIT_MSG = { name: 'ใส่ชื่อลุค', nameLen: 'ชื่อยาวไม่เกิน 60 ตัวอักษร', empty: 'ใส่อย่างน้อย 1 ชิ้นก่อน' } as const;
+export const outfitInputSchema = z.object({
+  id: z.number().int().positive().nullable().optional(),
+  asNew: z.boolean().optional(),
+  name: z.string().trim().min(1, OUTFIT_MSG.name).max(60, OUTFIT_MSG.nameLen),
+  note: optText(500, MSG.note),
+  tags: z.array(z.string().trim().min(1).max(20, MSG.tagLen)).max(10, MSG.tagsMax).default([])
+    .transform((tags) => [...new Map(tags.map((t) => [t.toLowerCase(), t])).values()]),
+  slots: z.object({ top: slotPieceSchema.optional(), outer: slotPieceSchema.optional(), bottom: slotPieceSchema.optional(), shoes: slotPieceSchema.optional() })
+    .refine((s) => Object.values(s).some(Boolean), { message: OUTFIT_MSG.empty }),
+});
+export type OutfitInput = z.input<typeof outfitInputSchema>;

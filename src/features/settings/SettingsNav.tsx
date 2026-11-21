@@ -4,6 +4,7 @@ import { Tabs } from '@/components/Tabs';
 
 const ITEMS = [
   { key: '/settings', label: 'โปรไฟล์' },
+  { key: '/settings/styles', label: 'ทรง' },
   { key: '/settings/deleted', label: 'ชิ้นที่ลบ' },
 ] as const;
 

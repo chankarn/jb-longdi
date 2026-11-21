@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 900">
+  <g data-region="legs">
+    <path class="av-line" fill="none" d="M148 528 L252 528"/>
+    <path class="av-line" fill="none" d="M200 528 L200 580 Q196 592 188 596"/>
+    <path class="av-line" fill="none" d="M156 532 Q170 552 178 532 M244 532 Q230 552 222 532"/>
+    <path class="fill-stitch" d="M157 533 Q170 549 177 533 L178 535 Q170 553 156 535 Z"/>
+    <path class="fill-stitch" d="M243 533 Q230 549 223 533 L222 535 Q230 553 244 535 Z"/>
+  </g>
+</svg>

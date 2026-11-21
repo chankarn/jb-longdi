@@ -15,3 +15,7 @@ export const getItem = async (id: number) => items.getItem(db, await owner(), id
 export const listDeletedItems = async () => { const o = await owner(); const list = await items.listDeletedItems(db, o); const n = await items.outfitCounts(db, list.map((i) => i.id)); return list.map((i) => ({ ...i, outfitCount: n.get(i.id) ?? 0 })); };
 export const listTags = async () => (await items.listTags(db, await owner())).map((t) => t.name);
 export const getProfile = async () => colors.getProfile(db, await owner());
+
+import * as outfitsSvc from '../services/outfits';
+export const listOutfits = async (tag?: string) => outfitsSvc.listOutfits(db, await owner(), { tag });
+export const getOutfit = async (id: number) => outfitsSvc.getOutfit(db, await owner(), id);

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 900">
+  <!-- ลองดิ base mannequin · reference 175 cm / 70 kg · ground y=860 · centre x=200 -->
+  <g data-region="legs">
+    <path class="fill-body" d="M152 516 L248 516 L254 600 L240 836 L212 836 L204 612 L196 612 L188 836 L160 836 L146 600 Z"/>
+    <path class="fill-boxers" d="M148 514 L252 514 L256 612 L210 618 L200 592 L190 618 L144 612 Z"/>
+  </g>
+  <g data-region="arms">
+    <path class="fill-body" d="M132 364 Q112 370 108 400 L98 522 Q96 548 108 550 L120 550 L130 420 Z"/>
+    <path class="fill-body" d="M268 364 Q288 370 292 400 L302 522 Q304 548 292 550 L280 550 L270 420 Z"/>
+  </g>
+  <g data-region="torso">
+    <path class="fill-body" d="M188 330 L212 330 L214 360 L186 360 Z"/>
+    <path class="fill-body" d="M130 364 Q200 348 270 364 L262 470 Q256 500 250 518 L150 518 Q144 500 138 470 Z"/>
+  </g>
+  <g data-region="head">
+    <ellipse class="fill-body" cx="200" cy="298" rx="34" ry="40"/>
+  </g>
+  <g data-region="feet">
+    <path class="fill-body" d="M162 834 L190 834 L194 858 L152 858 Q150 846 162 834 Z"/>
+    <path class="fill-body" d="M210 834 L238 834 Q250 846 248 858 L206 858 Z"/>
+  </g>
+</svg>

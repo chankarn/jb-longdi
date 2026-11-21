@@ -25,11 +25,11 @@ import { formDefaults, materialsFor, needsFit, reconcile, type FormState } from 
 
 const CAT_LABEL: Record<Slot, string> = { top: 'เสื้อ', outer: 'ตัวนอก', bottom: 'กางเกง', shoes: 'รองเท้า' };
 
-export function ItemForm({ catalog, item, tagSuggestions }: { catalog: Catalog; item?: ItemView | null; tagSuggestions: string[] }) {
+export function ItemForm({ catalog, item, tagSuggestions, prefill }: { catalog: Catalog; item?: ItemView | null; tagSuggestions: string[]; prefill?: Partial<FormState> }) {
   const router = useRouter();
   const editing = !!item;
   const [colors, setColors] = React.useState<CatalogColor[]>(catalog.colors);
-  const [form, setForm] = React.useState<FormState>(() => formDefaults(catalog, item));
+  const [form, setForm] = React.useState<FormState>(() => (prefill && !item ? reconcile(catalog, { ...formDefaults(catalog), ...prefill }) : formDefaults(catalog, item)));
   const [base] = React.useState(form);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [photo, setPhoto] = React.useState<File | null>(null);

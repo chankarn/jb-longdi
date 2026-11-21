@@ -1,0 +1,62 @@
+{
+  "name": "longdi",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "npm run avatar:build",
+    "dev": "next dev -H 0.0.0.0 -p 3500",
+    "prebuild": "npm run avatar:build",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p 3500",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --no-file-parallelism",
+    "test:unit": "vitest run --project unit",
+    "test:db": "vitest run --project db --no-file-parallelism",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed.ts",
+    "avatar:build": "tsx scripts/build-avatar-registry.ts",
+    "db:seed:demo": "tsx src/db/seed.ts --demo"
+  },
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
+    "framer-motion": "^14.14.0",
+    "heic-convert": "^2.1.0",
+    "lucide-react": "^0.474.0",
+    "next": "15.5.29",
+    "postgres": "^4.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.0",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
+    "tailwind-merge": "^2.6.2",
+    "zod": "^3.25.76",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@types/archiver": "^8.0.0",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^2.1.9",
+    "autoprefixer": "^10.7.0",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.29",
+    "postcss": "^8.5.33",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^2.1.9"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

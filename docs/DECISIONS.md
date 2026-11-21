@@ -1,0 +1,50 @@
+# Decisions
+
+## ล็อกกับผู้ใช้แล้ว (2026-11-21)
+- [kickoff] Phase 1 ใช้ `/kickoff` (PRD เดียว ไม่มี docs/program/) แบ่ง 3 ก้อน: **ก้อน 1** ตั้งโครง + DB + seed + ตู้เสื้อผ้า · **ก้อน 2** ตัววาดหุ่น + หน้าแต่งตัว + ลุค + เช็กความเข้ากัน (ใช้ SVG ชุดแรกไม่กี่ทรงต่อหมวด) · **ก้อน 3** วาด SVG ครบทุกทรง + สถิติ + โหมดมืด/มือถือ/LAN · Phase 2 และ 3 วางแผนตอนถึง — why: Phase 1 เป็นแอปเดียว DB ก้อนเดียว ไม่ต้องมีชั้น program — alternatives: /roadmap 6 sprint (ยกเลิกแล้ว)
+- [ba] หุ่นชาย ปรับสัดส่วนจากน้ำหนัก + ส่วนสูง ด้วยการยืดแยกตามส่วนร่างกาย (ไหล่/อก/เอว/ช่วงขา) ใช้ SVG ทรงละไฟล์ + `vector-effect: non-scaling-stroke` — why: งานเพิ่มน้อย ค่าเดิมใช้กับ shape keys ของ MPFB ใน Phase 2 ได้ — alternatives: หุ่น 3 แบบ (SVG ×3), เขียนเสื้อผ้าเป็นโค้ดคำนวณรูปทรง
+- [ba] วาด SVG ครบทุกทรงในแคตตาล็อก กางเกงแยกชั้น: รูปขาตาม `fit` (8) + รายละเอียดตาม `style` (ซ้อนทับ) + ขาสั้นแยก — why: ผู้ใช้เลือกครบ ไม่ต้องวาดทุกคู่ระหว่างแบบกับทรงขา — alternatives: ฐานต่อกลุ่ม + ชิ้นรายละเอียด, เริ่มเฉพาะทรงที่มีในตู้
+- [ba] ชิ้นงานเก็บ `color_id` (สีหลัก บังคับ) + `secondary_color_id?` + `pattern` (plain|stripe|check|print|…) ลายสก็อต (flannel) ย้ายจากทรงไปเป็นลาย ส่วนเดนิมเป็นเนื้อผ้า (ดูข้อสันนิษฐาน) — why: กันการ migrate ตอนทำ 3D
+- [ba] มีตาราง `users` ตั้งแต่ S0 และ seed เจ้าของไว้ 1 คน ทุกตารางข้อมูลผู้ใช้ (items, outfits, tags, สีที่เพิ่มเอง) มี `owner_id` เก็บน้ำหนัก/ส่วนสูงไว้ในโปรไฟล์ — why: Phase 3 เพิ่มแค่ login ไม่ต้องแก้ข้อมูลเดิม
+
+## ข้อสันนิษฐาน (ยังไม่ได้ถาม แก้ได้)
+- [ba] ชื่อโปรเจกต์ = **ลองดิ** (ตามชื่อ repo `jb-longdi`) — alternatives: Drape, Fitly, Mirrorly
+- [ba] ลบชิ้นงาน = soft delete (`deleted_at`) ลุคจึงบอกได้ว่า "เสื้อเชิ้ตขาวถูกลบไปแล้ว" และกู้คืนได้ — alternatives: ลบจริง + `item_id` เป็น null
+- [ba] เดนิม/หนัง/ถัก เก็บเป็น `material?` ของชิ้นงาน แต่เชิ้ตเดนิมยังคงเป็นทรงแยกตามแคตตาล็อก — ต้องยืนยันตอนทำ PRD ของ S1
+- [ba] ตัวนอกมีได้ชั้นเดียว ไม่มี accessory (หมวก กระเป๋า นาฬิกา เข็มขัด) ใน Phase 1
+- [ba] "ดูแยกทีละชิ้น" = หุ่นแสดงเฉพาะ slot ที่เลือก ส่วนอื่นซ่อน
+- [ba] สุ่มชุด: สุ่มเสื้อ + กางเกง + รองเท้าทุกครั้ง ตัวนอกมีโอกาส 50% สุ่มใน event handler
+- [ba] รูปที่อัปโหลด: รับ jpg/png/webp/heic ไม่เกิน 10MB แปลงเป็น webp ย่อด้านยาวเหลือ 1600px (ใช้ sharp) — ต้องเช็กว่า HEIC ใช้กับ sharp บน Windows ได้
+- [ba] สีที่ผู้ใช้เพิ่มเอง ผู้ใช้ติ๊ก `is_neutral` เอง (ค่าเริ่มต้นเป็นไม่ใช่สีกลาง)
+- [ba] ค่า formality ของแต่ละทรง ผมจะเสนอค่าเริ่มต้นใน seed และแก้ได้ในหน้าตั้งค่า (S4)
+- [ba] UI ภาษาไทยเป็นค่าเริ่มต้น มีภาษาอังกฤษตามคลัง
+- [ba] Backup ใน Phase 1 = สคริปต์ `npm run backup` (pg_dump + zip โฟลเดอร์ uploads) ยังไม่มีปุ่ม export ในแอป
+
+## ยังเปิดอยู่
+- ทิศทางดีไซน์และสีแบรนด์สำหรับ `src/lib/brand.ts` (โทน "หน้าสร้างตัวละครในเกม")
+
+## kit-agent (2026-11-21)
+- [kit][DEVIATION] intake ว่า "ก๊อปทั้ง repo แล้วลบหน้า demo" (วิธี A ของคลัง) แต่ manifest ก๊อปแบบเลือกไฟล์ (components, lib, globals.css, tailwind/postcss config, fonts) ซึ่งเท่ากับวิธี A หลังลบ demo — why: โปรเจกต์มี docs/ package.json tsconfig ของตัวเองจาก scaffold ชนกับการก๊อปทั้ง repo — alternatives: ก๊อปทั้ง repo แล้วลบ demo เอง
+- [kit][DEVIATION] ไม่ใช้ `ciStyleCss` จาก `@/lib/ci-store` และ `THEME_INIT_SCRIPT` จาก ThemeProvider ใน root layout ตามที่คู่มือให้ ใช้ `src/lib/brand.ts` (ฟังก์ชันล้วน) และ `src/lib/theme-init.ts` แทน — why: สองตัวนั้นดึง hook/โมดูล client เข้า server layout ทำให้ `next build` พังได้
+- [kickoff] สีแบรนด์ "Terracotta Home": หลัก #9A4F2E · รอง #6B7A4F · เสริม #D9A441 ใช้สีแบรนด์เฉพาะปุ่ม/แท็บที่เลือก/ลิงก์ พื้นหลังเป็นครีมอ่อน — why: ผู้ใช้ขอโทนโฮมมี่ earthtone ตัวหนังสือขาวบนสีหลัก 5.95:1 — alternatives: Sage & Clay, Walnut & Caramel
+- [ba] ชื่อโปรเจกต์ "ลองดิ" ยืนยันแล้ว (เดิมเป็นข้อสันนิษฐาน)
+- [ba] วัสดุ (`material`) มีผลกับหุ่น: 11 key (fabric, denim, knit, corduroy, linen, nylon, fleece, leather, suede, canvas, mesh) แต่ละตัวจำกัดหมวดที่ใช้ได้ วาดเป็นชั้น texture ทับสีหลัก ใต้ชั้นลาย — why: ผู้ใช้ต้องการให้วัสดุแสดงบนเสื้อ กางเกง รองเท้า — PRD US-34
+- [ba] Claude วาด SVG ทุกทรง เจ้าของตรวจจาก screenshot ที่ checkpoint ของแต่ละก้อน
+- [ba] amend A1 (US-31 AC2 ไม่ใส่ capture) และ A2 (US-13 AC3 หุ่นฐานใส่บ็อกเซอร์เทากลาง) — ผู้ใช้อนุมัติ — ดู docs/pipeline/PRD_AMENDMENTS.md
+- [sa] รูป HEIC: heic-convert → JPEG → sharp — why: sharp ที่ติดมากับ npm บน Windows ไม่มี HEVC decoder — alternatives: ปฏิเสธ HEIC, ติดตั้ง libvips เอง
+- [sa] อัปโหลดรูปผ่าน Server Action ตั้ง `serverActions.bodySizeLimit: '12mb'` (ADR-5) — why: ฟอร์มเดียว transaction เดียว — alternatives: route POST /api/uploads แยก
+- [sa] SVG อยู่ใน public/avatar/ แล้ว build เป็น registry ที่ inline (ADR-4) — why: ระบายสี/texture/transform ได้ ไม่มี network ตอนสลับชิ้น — alternatives: <img>, fetch ตอนรัน, SVGR
+- [sa] patterns/materials เป็นตาราง text PK (ADR-1) — why: renderer-agnostic เพิ่มค่าใหม่ไม่ต้อง migrate enum — alternatives: pgEnum
+- [sa] `outfit_items.kind` + `label_snapshot` + `ON DELETE SET NULL` (ADR-2) — alternatives: ลบจริงโดยไม่มี snapshot
+- [sa] formality ที่ผู้ใช้แก้เก็บใน `style_prefs` ไม่แตะ `styles` ให้ seed upsert ได้ปลอดภัย
+- [sa] `allowedDevOrigins` สำหรับ LAN + ไม่ใช้ secure-context API ฝั่ง client (http://<lan-ip>)
+- [sa] ใช้ compose ของ intake (user/db `wardrobe`) แม้ชื่อแอปเป็นลองดิ — ถ้า port 5432 ชนให้เปลี่ยนเป็น 5433
+- [design] following Look & feel: ฟีลหน้าสร้างตัวละครในเกม + โฮมมี่ earthtone (CI #9A4F2E/#6B7A4F/#D9A441 ใช้ค่าเดิม ไม่ปรับเฉด) ทิศทาง "Terracotta Home" พร้อม signature เวทีหุ่นวงรี
+- [design] สีตกแต่ง (accent2 #C39234) ใช้ตกแต่งเท่านั้น — why: บนพื้นขาว contrast 2.81:1 ต่ำกว่า 3:1
+- [design] เสื้อผ้าบนหุ่นมีเส้นขอบ `ink-soft` เสมอ — why: เสื้อขาวบนเวทีครีม และเสื้อดำบนเวทีโหมดมืด ไม่มี contrast
+- [design][DEVIATION] คอมโพเนนต์ใหม่ที่ kit ไม่มี: AvatarStage, MatchPanel, Swatch, SwatchPicker, ColorCreateDialog (kit ไม่มีตัววาดหุ่นและตัวเลือกสีจากข้อมูล; ColorCreateDialog ใช้ Dialog ของ kit + native input color)
+- [scaffold][DEVIATION] kit template fixed: install-kit.mjs `--install` เรียก `npm` ผ่าน spawnSync ซึ่งบน Windows ต้องเป็น `npm.cmd` → รันคำสั่ง npm install ที่ installer พิมพ์ออกมาด้วยมือแทน (ไฟล์ของ kit ก๊อปครบ 116 ไฟล์ และ kit.lock เขียนแล้ว)
+- [scaffold] React ขยับจาก 19.1 (create-next-app@15) เป็น ^19.3.1 ตาม `requires` ของ kit · ใช้ `next.config.ts` แทน `.mjs` ตามที่ CLI สร้าง
+- [dev] ชั้น service (`src/server/services/*`) รับ `db` เป็นพารามิเตอร์ Server Actions เป็นแค่ wrapper — why: DB tests เรียก service ตรงกับฐาน test ได้โดยไม่ต้องมี Next runtime
+- [dev] filter ของหน้าตู้ทำใน memory หลังโหลดชิ้นที่ active ของ owner — why: ≤ 2,000 ชิ้นตาม §9 และใช้ตรรกะเดียวกับ unit test (`matchesFilter`) — revisit เมื่อเกิน threshold ใน §13
+- [dev] ฟอร์มส่งรูปพร้อมข้อมูลใน FormData เดียว; ImagePicker ของ kit ใช้ object URL แสดงตัวอย่างก่อนบันทึก

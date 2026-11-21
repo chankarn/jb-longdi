@@ -1,0 +1,72 @@
+openapi: 3.1.0
+info:
+  title: ลองดิ — Route Handlers
+  version: 1.0.0
+  description: Phase 1 HTTP surface. All mutations are Server Actions (see modules.d.ts).
+servers:
+  - url: http://localhost:3500
+paths:
+  /uploads/{path}:
+    get:
+      operationId: getUpload
+      summary: Serve an uploaded image from ./uploads
+      x-stories: [US-05, US-09, US-31, US-32]
+      parameters:
+        - name: path
+          in: path
+          required: true
+          description: Relative path under UPLOAD_DIR, e.g. items/12/ab12cd.webp (no "..")
+          schema: { type: string }
+      responses:
+        '200':
+          description: Image bytes
+          headers:
+            Cache-Control:
+              schema: { type: string, example: 'public, max-age=31536000, immutable' }
+          content:
+            image/webp:
+              schema: { type: string, format: binary }
+        '404':
+          description: Not found or path outside UPLOAD_DIR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '500':
+          description: Read error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: App and DB health
+      x-stories: [US-01]
+      responses:
+        '200':
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, db]
+                properties:
+                  ok: { type: boolean, const: true }
+                  db: { type: string, const: up }
+        '503':
+          description: DB down
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+components:
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [VALIDATION, NOT_FOUND, CONFLICT, IN_USE, IMAGE_DECODE, IMAGE_TOO_LARGE, INTERNAL, DB_DOWN]
+        message: { type: string, description: Thai, user-facing }
+        fields:
+          type: object
+          additionalProperties: { type: string }

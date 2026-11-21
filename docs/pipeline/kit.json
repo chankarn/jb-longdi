@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "status": "discovered",
+  "name": "jb-components",
+  "source": {
+    "type": "path",
+    "path": "../jb-components",
+    "git": null,
+    "ref": "main",
+    "commit": "982956ebfb7b8f21a3c404189a99baa0b980b1cc",
+    "dirty": false
+  },
+  "facts": {
+    "entryDocs": [
+      "AGENTS.md",
+      "README.md",
+      "docs/guide/01-workflow.md",
+      "docs/guide/02-setup.md",
+      "docs/guide/03-requirement-map.md",
+      "docs/guide/04-page-recipes.md",
+      "docs/guide/05-rules.md",
+      "docs/guide/06-checklist.md",
+      "docs/api/README.md"
+    ],
+    "dependencies": {
+      "clsx": "^2.1.1",
+      "framer-motion": "^14.4.0",
+      "lucide-react": "^0.474.0",
+      "next": "^15.5.28",
+      "react": "^19.3.1",
+      "react-dom": "^19.3.1",
+      "react-is": "^19.3.1",
+      "recharts": "^3.10.1",
+      "tailwind-merge": "^2.6.1"
+    },
+    "devDependencies": {
+      "@types/node": "^22.20.5",
+      "@types/react": "^19.3.0",
+      "@types/react-dom": "^19.3.0",
+      "autoprefixer": "^10.6.1",
+      "postcss": "^8.5.31",
+      "tailwindcss": "^3.4.19",
+      "typescript": "^5.9.3",
+      "vitest": "^2.1.9"
+    },
+    "componentFiles": [
+      "Accordion",
+      "AnimatedNumber",
+      "AppShell",
+      "Avatar",
+      "BlobArt",
+      "BrandMarks",
+      "Breadcrumb",
+      "Carousel",
+      "Choice",
+      "CiThemeApplier",
+      "Combobox",
+      "CommandPalette",
+      "DatePicker",
+      "DateRangePicker",
+      "DropdownMenu",
+      "EmptyState",
+      "ExpandButton",
+      "FieldMessage",
+      "FileDrop",
+      "HelpTip",
+      "Kbd",
+      "Loading",
+      "Marquee",
+      "MediaLightbox",
+      "NumberInput",
+      "OtpInput",
+      "Overlay",
+      "PillSwitch",
+      "Popover",
+      "ProgressRing",
+      "SegmentedControl",
+      "Select",
+      "ShareButtons",
+      "Slider",
+      "StatusBadge",
+      "Stepper",
+      "Table",
+      "Tabs",
+      "TagInput",
+      "ThemeProvider",
+      "Toaster",
+      "Tooltip",
+      "feedback",
+      "ui"
+    ]
+  },
+  "appliesTo": {
+    "framework": "next",
+    "notes": "Next.js 15 App Router + React 19 + Tailwind CSS 3.4 only (no v4); copy-in kit (not an npm package); components import each other via the @/ alias; recharts group included because the stats screen uses DonutChart/RankList"
+  },
+  "requires": {
+    "framework": "next ^15.5.28",
+    "react": "^19.3.1",
+    "tailwind": "^3.4.19 (3.4 only, v4 unsupported)",
+    "typescript": "^5.9.3"
+  },
+  "target": ".",
+  "copy": [
+    {
+      "from": "src/components",
+      "to": "src/components"
+    },
+    {
+      "from": "src/lib",
+      "to": "src/lib"
+    },
+    {
+      "from": "src/app/globals.css",
+      "to": "src/app/globals.css",
+      "overwrite": true
+    },
+    {
+      "from": "tailwind.config.ts",
+      "to": "tailwind.config.ts",
+      "overwrite": true
+    },
+    {
+      "from": "postcss.config.mjs",
+      "to": "postcss.config.mjs",
+      "overwrite": true
+    },
+    {
+      "from": "public/fonts",
+      "to": "public/fonts"
+    }
+  ],
+  "dependencies": [
+    "framer-motion@^14.4.0",
+    "lucide-react@^0.474.0",
+    "clsx@^2.1.1",
+    "tailwind-merge@^2.6.1",
+    "recharts@^3.10.1",
+    "react-is@^19.3.1"
+  ],
+  "devDependencies": [
+    "tailwindcss@^3.4.19",
+    "postcss@^8.5.31",
+    "autoprefixer@^10.6.1"
+  ],
+  "generated": [
+    {
+      "to": "src/app/layout.tsx",
+      "content": "import type { Metadata } from 'next';\nimport './globals.css';\nimport { getLang } from '@/lib/i18n/server';\nimport { I18nProvider } from '@/lib/i18n/client';\nimport { FeedbackHost } from '@/components/feedback';\nimport { ThemeProvider } from '@/components/ThemeProvider';\nimport { THEME_INIT_SCRIPT } from '@/lib/theme-init';\nimport { BRAND_CSS } from '@/lib/brand';\n\nexport const metadata: Metadata = { title: 'ลองดิ' };\n\nexport default async function RootLayout({ children }: { children: React.ReactNode }) {\n  const lang = await getLang();\n  return (\n    <html lang={lang} suppressHydrationWarning>\n      <head>\n        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />\n        <style id=\"brand\" dangerouslySetInnerHTML={{ __html: BRAND_CSS }} />\n      </head>\n      <body>\n        <I18nProvider lang={lang}>\n          <ThemeProvider>\n            {children}\n            <FeedbackHost />\n          </ThemeProvider>\n        </I18nProvider>\n      </body>\n    </html>\n  );\n}\n"
+    },
+    {
+      "to": "src/lib/theme-init.ts",
+      "content": "// Server-safe copy of THEME_INIT_SCRIPT from src/components/ThemeProvider.tsx (that file is 'use client', so a server\n// layout must not import a string constant from it). Keep the storage key 'theme' identical to ThemeProvider's STORAGE_KEY.\nexport const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')}catch(e){}`;\n"
+    }
+  ],
+  "brand": {
+    "file": "src/lib/brand.ts",
+    "template": "// Brand colors [primary, secondary?, accent?]. Server-safe: does not import '@/lib/ci-store' (it imports useSyncExternalStore,\n// which a server component cannot import). Same output as ciStyleCss({ colors, harmonize: true, active: true }).\nimport { ciTheme, ciThemeCss, parseHex, toHex } from '@/lib/ci-theme';\nimport { chartThemeCss } from '@/lib/chart-palette';\n\nexport const BRAND_COLORS: string[] = {{COLORS}};\n\nconst norm = (s: string | undefined) => (s && parseHex(s) ? toHex(parseHex(s)!) : undefined);\n\nfunction brandCss(colors: string[]): string {\n  const [primary, secondary, decor] = colors.slice(0, 3).map(norm);\n  if (!primary) return '';\n  const theme = ciTheme({ primary, secondary, decor, harmonize: true });\n  return `${ciThemeCss(theme)}\\n${chartThemeCss({ primary, secondary: theme.info.secondary, decor: theme.info.decor })}`;\n}\n\nexport const BRAND_CSS = brandCss(BRAND_COLORS);\n"
+  },
+  "docs": [
+    "AGENTS.md",
+    "docs/guide/01-workflow.md",
+    "docs/guide/02-setup.md",
+    "docs/guide/03-requirement-map.md",
+    "docs/guide/04-page-recipes.md",
+    "docs/guide/05-rules.md",
+    "docs/guide/06-checklist.md",
+    "docs/api/README.md",
+    "docs/guide/components/README.md"
+  ],
+  "components": [
+    "Accordion",
+    "AnimatedNumber",
+    "AppShell",
+    "Avatar",
+    "BlobArt",
+    "BrandMarks",
+    "Breadcrumb",
+    "Carousel",
+    "Choice",
+    "CiThemeApplier",
+    "Combobox",
+    "CommandPalette",
+    "DatePicker",
+    "DateRangePicker",
+    "DropdownMenu",
+    "EmptyState",
+    "ExpandButton",
+    "FieldMessage",
+    "FileDrop",
+    "HelpTip",
+    "Kbd",
+    "Loading",
+    "Marquee",
+    "MediaLightbox",
+    "NumberInput",
+    "OtpInput",
+    "Overlay",
+    "PillSwitch",
+    "Popover",
+    "ProgressRing",
+    "SegmentedControl",
+    "Select",
+    "ShareButtons",
+    "Slider",
+    "StatusBadge",
+    "Stepper",
+    "Table",
+    "Tabs",
+    "TagInput",
+    "ThemeProvider",
+    "Toaster",
+    "Tooltip",
+    "feedback",
+    "ui",
+    "charts/ChartCard",
+    "charts/TrendChart",
+    "charts/BarsChart",
+    "charts/DonutChart",
+    "charts/Heatmap",
+    "charts/CalendarHeatmap",
+    "charts/KpiCard",
+    "charts/RankList",
+    "charts/Sparkline",
+    "admin/ImagePicker",
+    "admin/PasswordFields",
+    "admin/RowMenu",
+    "admin/kit",
+    "blocks/Hero",
+    "blocks/SiteNav",
+    "blocks/Sections",
+    "blocks/Closing",
+    "blocks/Reveal"
+  ],
+  "rules": [
+    "No hard-coded colors (bg-white, text-red-500, bg-[#hex]); use tokens bg-paper/bg-surface/text-ink/bg-brand-600/text-brand-link (docs/guide/05-rules.md). Exception: user data colors via style={{ fill/backgroundColor: hex }}",
+    "Never use Tailwind dark:; dark mode is data-theme=\"dark\" switching the CSS variables (docs/guide/05-rules.md)",
+    "Tailwind opacity scale only (0,5,10..100 plus the kit /8); /12 /7 /3 /6 silently produce nothing, use bg-ink/[0.06] (docs/guide/05-rules.md)",
+    "Field is a <label>: wrap Combobox, Select, DatePicker, NumberInput, TagInput, FileDrop, ImagePicker, Slider with as=\"div\"; never wrap Checkbox/Switch/Radio in Field (docs/guide/05-rules.md)",
+    "Any file with state/handlers needs 'use client'; page.tsx stays a server component; no function props from server to client; useSearchParams needs <Suspense>; toast/confirmDialog client-only (docs/guide/05-rules.md)",
+    "No Math.random()/Date.now()/new Date() during render and no localStorage/window outside useEffect (hydration); format with formatNumber/formatDate or an explicit th-TH locale (docs/guide/05-rules.md)",
+    "Do not delete i18n keys in src/lib/i18n/dict.th.ts/dict.en.ts; add project keys to both files (docs/guide/05-rules.md)",
+    "Server layout must not import a string const from a 'use client' module nor src/lib/ci-store (uses useSyncExternalStore); use src/lib/theme-init.ts and the server-safe src/lib/brand.ts (see KIT_NOTES.md)",
+    "Shortcuts via 'mod+K' + useShortcut/Kbd, never e.ctrlKey||e.metaKey; filters/search/page of lists live in the URL; DataTable rows need id:number (docs/guide/05-rules.md)",
+    "Use a kit component when one matches the requirement; do not rewrite it (AGENTS.md, docs/guide/03-requirement-map.md). Test at 375px, no horizontal scroll"
+  ],
+  "exclude": [
+    "src/app/Gallery.tsx",
+    "src/app/CiPanel.tsx",
+    "src/app/demo",
+    "src/app/landing",
+    "src/app/dashboard",
+    "demo-products.test.ts"
+  ]
+}

@@ -20,24 +20,54 @@ ARM = ("shoulder01", "upperarm", "lowerarm", "wrist", "finger", "metacarpal")
 
 def _n(x, y, z): return Vector((x, y, z)).normalized()
 
+class Plane:
+    """Keep side: dot(p - point, normal) <= 0. `side` ('l'/'r') = applies only to arm vertices of that side."""
+    def __init__(self, name, point, normal, side=None): self.name, self.pt, self.n, self.side = name, point, normal, side
+    def sd(self, p): return (p - self.pt).dot(self.n)
+    def snap(self, p): return p - self.n * self.sd(p)
+
+class NeckHole:
+    """Vertical elliptic cylinder around the neck: removes what is inside it above z_min. A plane would cut the
+    shoulder slope at a grazing angle (spike v1: flaps at the collar); a cylinder meets it like a real neckline."""
+    side = None
+    def __init__(self, name, cx, cy, rx, ry, z_min): self.name, self.c, self.rx, self.ry, self.z_min = name, (cx, cy), rx, ry, z_min
+    def _e(self, p): return math.hypot((p.x - self.c[0]) / self.rx, (p.y - self.c[1]) / self.ry)
+    def sd(self, p):  # inside the ellipse AND above z_min; min() keeps it continuous so the contour cut is smooth
+        return min((1 - self._e(p)) * min(self.rx, self.ry), p.z - self.z_min)
+    def snap(self, p):
+        e = self._e(p)
+        if e < 1e-6: return p
+        return Vector((self.c[0] + (p.x - self.c[0]) / e, self.c[1] + (p.y - self.c[1]) / e, p.z))
+
 def tee_cuts(J):
-    """Cut planes for a T-shirt from joint positions of one state. Keep side: dot(p - point, normal) <= 0.
-    'arm' planes apply only to arm vertices of that side."""
-    cuts = [("hem", Vector((0, 0, J["pelvis"].z - 0.02)), _n(0, 0, -1), None),
-            ("neck", J["neck"] + Vector((0, 0, -0.012)), _n(0, -0.45, 1), None)]
+    nk = J["neck"]
+    cuts = [Plane("hem", Vector((0, 0, J["pelvis"].z - 0.02)), _n(0, 0, -1)),
+            # MPFB base male neck (incl. trapezius slope) spans x ±0.099, y −0.122..0.022 around joint-neck (y −0.007):
+            # centre 4.3 cm forward of the joint, wide enough to contain the whole neck → hole meets shoulders, front scoops
+            NeckHole("neck", nk.x, nk.y - 0.043, 0.105, 0.075, nk.z - 0.025),
+            Plane("head", Vector((0, 0, nk.z + 0.04)), _n(0, 0, 1))]  # drops the head; the cylinder already holds the neck
     for s in ("l", "r"):
         sh, el = J[f"{s}-shoulder"], J[f"{s}-elbow"]
-        cuts.append((f"sleeve-{s}", sh.lerp(el, 0.45), (el - sh).normalized(), s))
+        cuts.append(Plane(f"sleeve-{s}", sh.lerp(el, 0.45), (el - sh).normalized(), s))
     return cuts
 
 def pants_cuts(J):
-    return [("waist", Vector((0, 0, J["pelvis"].z + 0.07)), _n(0, 0, 1), None),
-            ("ankle", Vector((0, 0, (J["l-ankle"].z + J["r-ankle"].z) / 2 + 0.03)), _n(0, 0, -1), None)]
+    return [Plane("waist", Vector((0, 0, J["pelvis"].z + 0.07)), _n(0, 0, 1)),
+            Plane("ankle", Vector((0, 0, (J["l-ankle"].z + J["r-ankle"].z) / 2 + 0.03)), _n(0, 0, -1))]
 
-GARMENTS = {  # cuts(J) → planes; offset (m) from skin; laplacian smoothing passes; drop arm vertices entirely
-    "tee": dict(cuts=tee_cuts, offset=0.014, smooth=6, no_arms=False),
-    "pants": dict(cuts=pants_cuts, offset=0.008, smooth=4, no_arms=True),
+GARMENTS = {
+    # cuts(J) → cut list; offset (m) from skin; laplacian smoothing passes; drop arm vertices entirely;
+    # clearance (min, max) from the skin along the body normal, enforced per state after smoothing — keeps layers
+    # in order (spike v1: smoothing pulled the tee in over the buttocks and the pants showed through).
+    "tee": dict(cuts=tee_cuts, offset=0.014, smooth=6, no_arms=False, clearance=(0.018, None)),
+    "pants": dict(cuts=pants_cuts, offset=0.008, smooth=4, no_arms=True, clearance=(0.006, 0.013)),
 }
+
+def vertex_normals(polys, P):
+    me = bpy.data.meshes.new("_normals"); me.from_pydata(P, [], polys)
+    out = [v.normal.copy() for v in me.vertices]
+    bpy.data.meshes.remove(me)
+    return out
 
 def joints(body_obj, pos):
     """Mean position of each joint-* helper vertex group for one state."""
@@ -124,13 +154,62 @@ def dominant_bones(o):
         bone[v.index] = names[best.group] if best else None
     return bone
 
-def shell(base_obj, face_ids, pos, offset, passes):
-    """Garment surface for one state: offset along normals, then laplacian smooth (boundary fixed)."""
-    src = base_obj.data
-    used = sorted({vi for f in face_ids for vi in src.polygons[f].vertices}); remap = {v: i for i, v in enumerate(used)}
-    bm = bmesh.new(); vs = [bm.verts.new(pos[v]) for v in used]
-    for f in face_ids:
-        try: bm.faces.new([vs[remap[v]] for v in src.polygons[f].vertices])
+def contour_cut(polys, cand, s):
+    """Clip body faces to the region s <= 0 along the exact zero contour (not along face edges, which left
+    saw-teeth in spike v1–v3). Returns points as (a, b, t) = lerp(vertex a, vertex b, t) — original vertices have
+    a == b — and faces as point-index lists. A crossing is keyed by its edge, so neighbouring faces share it."""
+    pid, points, faces = {}, [], []
+    def vert(a):
+        k = ("v", a)
+        if k not in pid: pid[k] = len(points); points.append((a, a, 0.0))
+        return pid[k]
+    def cross(a, b):
+        lo, hi = (a, b) if a < b else (b, a)
+        k = ("e", lo, hi)
+        if k not in pid:
+            t = s[lo] / (s[lo] - s[hi]); pid[k] = len(points); points.append((lo, hi, t))
+        return pid[k]
+    for poly in polys:
+        if not all(v in cand for v in poly): continue
+        if all(s[v] > 0 for v in poly): continue
+        out = []
+        for i, a in enumerate(poly):
+            b = poly[(i + 1) % len(poly)]
+            if s[a] <= 0: out.append(vert(a))
+            if (s[a] <= 0) != (s[b] <= 0): out.append(cross(a, b))
+        if len(out) >= 3: faces.append(out)
+    # keep only the largest connected piece (drops stray islands, e.g. under the chin)
+    parent = list(range(len(points)))
+    def find(x):
+        while parent[x] != x: parent[x] = parent[parent[x]]; x = parent[x]
+        return x
+    for f in faces:
+        for i in f[1:]: parent[find(i)] = find(f[0])
+    size = {}
+    for f in faces: r = find(f[0]); size[r] = size.get(r, 0) + 1
+    main_root = max(size, key=size.get)
+    faces = [f for f in faces if find(f[0]) == main_root]
+    used = sorted({i for f in faces for i in f}); remap = {o: n for n, o in enumerate(used)}
+    return [points[i] for i in used], [[remap[i] for i in f] for f in faces]
+
+def garment_object(name, faces, G):
+    me = bpy.data.meshes.new(name); me.from_pydata(G["base"], [], faces)
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+    ob.shape_key_add(name="Basis")
+    for st in STATES:
+        if st == "base": continue
+        kb = ob.shape_key_add(name=st)
+        for i, c in enumerate(G[st]): kb.data[i].co = c
+    for p in me.polygons: p.use_smooth = True
+    me.uv_layers.new(name="UVMap")
+    return ob
+
+def shell(P, faces, offset, passes, body_n=None, clearance=(None, None)):
+    """Garment surface for one state: offset along normals, laplacian smooth (boundary fixed), then clamp the
+    distance from the skin (along the body normal) into `clearance`. P = skin positions of the garment points."""
+    bm = bmesh.new(); vs = [bm.verts.new(p) for p in P]
+    for f in faces:
+        try: bm.faces.new([vs[i] for i in f])
         except ValueError: pass
     bm.verts.ensure_lookup_table(); bm.normal_update()
     for v in bm.verts: v.co += v.normal * offset
@@ -144,7 +223,13 @@ def shell(base_obj, face_ids, pos, offset, passes):
     # re-inflate what smoothing shrank: push out again by half the offset
     bm.normal_update()
     for v in bm.verts: v.co += v.normal * offset * 0.5
-    out = {used[i]: bm.verts[i].co.copy() for i in range(len(used))}
+    lo, hi = clearance
+    if body_n is not None:
+        for i, v in enumerate(vs):
+            n = body_n[i]; d = (v.co - P[i]).dot(n)
+            if lo is not None and d < lo: v.co += n * (lo - d)
+            elif hi is not None and d > hi: v.co -= n * (d - hi)
+    out = [v.co.copy() for v in vs]
     bm.free()
     return out
 
@@ -230,42 +315,23 @@ def main():
     bones = dominant_bones(base_body)
     if rig: rig.hide_viewport = rig.hide_render = True
     J = {k: joints(base_body, pos[k]) for k in st}
+    polys = [list(p.vertices) for p in base_body.data.polygons]
+    BN = {k: vertex_normals(polys, pos[k]) for k in st}
     for g, cfg in GARMENTS.items():
         cuts0 = cfg["cuts"](J["base"])
-        bx = {v: (arm_side(bones.get(v), J["base"])) for v in in_body}
-        # bone suffix .L/.R → joint side l/r (by x sign of the vertex)
-        def applies(c, v, p):
-            if c[3] is None: return True
-            return bx[v] is not None and ((p.x > 0) == (J["base"][f"{c[3]}-shoulder"].x > 0))
-        keep = set()
-        for v in in_body:
-            p = pos["base"][v]
-            if cfg["no_arms"] and bx[v]: continue
-            if all((p - c[1]).dot(c[2]) <= 0 for c in cuts0 if applies(c, v, p)): keep.add(v)
-        faces = [p.index for p in base_body.data.polygons if all(v in keep for v in p.vertices)]
-        # boundary vertices snap onto their nearest cut plane, recomputed per state → straight edges at every size
-        edge_count = {}
-        for f in faces:
-            vs = base_body.data.polygons[f].vertices
-            for i in range(len(vs)):
-                e = tuple(sorted((vs[i], vs[(i + 1) % len(vs)]))); edge_count[e] = edge_count.get(e, 0) + 1
-        boundary = {v for e, n in edge_count.items() if n == 1 for v in e}
-        which = {}
-        for v in boundary:
-            p = pos["base"][v]
-            cand = [(abs((p - c[1]).dot(c[2])), i) for i, c in enumerate(cuts0) if applies(c, v, p)]
-            if cand: which[v] = min(cand)[1]
-        snapped = {}
-        for k in st:
-            cuts = cfg["cuts"](J[k]); P = list(pos[k])
-            for v, i in which.items():
-                _, pt, n, _s = cuts[i]; P[v] = P[v] - n * (P[v] - pt).dot(n)
-            snapped[k] = P
-        gpos = {k: shell(base_body, faces, snapped[k], cfg["offset"], cfg["smooth"]) for k in st}
-        full = {k: [gpos[k].get(i, Vector()) for i in range(len(pos[k]))] for k in st}
-        ob = submesh(g, base_body, faces, full)
-        while ob.data.uv_layers: ob.data.uv_layers.remove(ob.data.uv_layers[0])
-        ob.data.uv_layers.new(name="UVMap"); world_uv(ob)
+        bx = {v: arm_side(bones.get(v), J["base"]) for v in in_body}
+        def applies(c, v, p):  # sleeve cuts apply only to arm vertices on that side
+            if c.side is None: return True
+            return bx[v] is not None and ((p.x > 0) == (J["base"][f"{c.side}-shoulder"].x > 0))
+        cand = {v for v in in_body if not (cfg["no_arms"] and bx[v])}
+        s = {v: max([c.sd(pos["base"][v]) for c in cuts0 if applies(c, v, pos["base"][v])] or [-1.0]) for v in cand}
+        points, faces = contour_cut(polys, cand, s)
+        # same (edge, t) on every state → identical topology, cut edge follows the body as it morphs
+        P = {k: [pos[k][a].lerp(pos[k][b], t) for a, b, t in points] for k in st}
+        N = {k: [BN[k][a].lerp(BN[k][b], t).normalized() for a, b, t in points] for k in st}
+        G = {k: shell(P[k], faces, cfg["offset"], cfg["smooth"], N[k], cfg["clearance"]) for k in st}
+        ob = garment_object(g, faces, G)
+        world_uv(ob)
         meta["files"][g] = export([ob], os.path.join(OUT, "garments", g + ".glb"))
         meta.setdefault("faces", {})[g] = len(faces)
 

@@ -1,0 +1,21 @@
+{
+  "$comment": "Source textures for the 11 garment materials (Phase 2, 3D). All CC0. Files are gitignored; run `npm run materials:fetch` to download them into art/materials/<key>/ as color.jpg, normal.jpg (OpenGL), rough.jpg. Color maps are only used for brightness: the app tints garments with the DB color.",
+  "resolution": "2k",
+  "materials": {
+    "fabric":   { "source": "polyhaven", "id": "cotton_jersey" },
+    "denim":    { "source": "polyhaven", "id": "denim_fabric" },
+    "knit":     { "source": "polyhaven", "id": "knitted_fleece" },
+    "corduroy": { "source": "polyhaven", "id": "ribbed_corduroy" },
+    "linen":    { "source": "polyhaven", "id": "rough_linen" },
+    "nylon":    { "source": "ambientcg", "id": "Fabric048" },
+    "fleece":   { "source": "polyhaven", "id": "polar_fleece" },
+    "leather":  { "source": "polyhaven", "id": "brown_leather" },
+    "suede":    { "source": "polyhaven", "id": "scuba_suede" },
+    "canvas":   { "source": "ambientcg", "id": "Fabric036" },
+    "mesh":     { "source": "polyhaven", "id": "waffle_pique_cotton", "note": "stand-in: no CC0 sneaker-mesh scan found; replace with a procedural perforated normal map if it does not read as mesh" }
+  },
+  "licenses": {
+    "polyhaven": "CC0 1.0 — https://polyhaven.com/license",
+    "ambientcg": "CC0 1.0 — https://docs.ambientcg.com/license/"
+  }
+}

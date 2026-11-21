@@ -19,7 +19,8 @@
     "avatar:build": "tsx scripts/build-avatar-registry.ts",
     "db:seed:demo": "tsx src/db/seed.ts --demo",
     "backup": "tsx scripts/backup.ts",
-    "restore": "tsx scripts/restore.ts"
+    "restore": "tsx scripts/restore.ts",
+    "materials:fetch": "tsx scripts/fetch-materials.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

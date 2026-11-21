@@ -54,3 +54,6 @@ docs/pipeline/run-*.log
 docs/pipeline/node_modules
 /uploads-test/
 /.tmp/
+
+# 3D source textures (downloaded by npm run materials:fetch)
+/art/materials/*/

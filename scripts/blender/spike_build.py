@@ -6,7 +6,7 @@
 # Morph targets (same names on every mesh): height_up, height_down, weight_up, weight_down.
 # Each target = (MPFB human at macro extreme) - (base human). Garments are cut from the body surface
 # by dominant bone weight and offset along normals, recomputed per state, so they follow every morph.
-import bpy, bmesh, os, sys, json, math
+import bpy, bmesh, os, sys, json, math, mathutils.kdtree
 from mathutils import Vector
 
 REPO = globals().get("REPO") or (sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else os.getcwd())
@@ -27,13 +27,15 @@ class Plane:
     def snap(self, p): return p - self.n * self.sd(p)
 
 class NeckHole:
-    """Vertical elliptic cylinder around the neck: removes what is inside it above z_min. A plane would cut the
-    shoulder slope at a grazing angle (spike v1: flaps at the collar); a cylinder meets it like a real neckline."""
+    """Neck opening = inside a vertical elliptic cylinder AND above a plane tilted low at the front, high at the back.
+    The tilted plane shapes front/back (a cylinder alone left a V at the back of the neck, spike v3); the cylinder
+    bounds the sides (a plane alone grazes the sloped shoulders, spike v1)."""
     side = None
-    def __init__(self, name, cx, cy, rx, ry, z_min): self.name, self.c, self.rx, self.ry, self.z_min = name, (cx, cy), rx, ry, z_min
+    def __init__(self, name, cx, cy, rx, ry, plane_pt, plane_n):
+        self.name, self.c, self.rx, self.ry, self.pt, self.n = name, (cx, cy), rx, ry, plane_pt, plane_n
     def _e(self, p): return math.hypot((p.x - self.c[0]) / self.rx, (p.y - self.c[1]) / self.ry)
-    def sd(self, p):  # inside the ellipse AND above z_min; min() keeps it continuous so the contour cut is smooth
-        return min((1 - self._e(p)) * min(self.rx, self.ry), p.z - self.z_min)
+    def sd(self, p):  # min() of two distances stays continuous → smooth contour cut
+        return min((1 - self._e(p)) * min(self.rx, self.ry), (p - self.pt).dot(self.n))
     def snap(self, p):
         e = self._e(p)
         if e < 1e-6: return p
@@ -42,9 +44,10 @@ class NeckHole:
 def tee_cuts(J):
     nk = J["neck"]
     cuts = [Plane("hem", Vector((0, 0, J["pelvis"].z - 0.02)), _n(0, 0, -1)),
-            # MPFB base male neck (incl. trapezius slope) spans x ±0.099, y −0.122..0.022 around joint-neck (y −0.007):
-            # centre 4.3 cm forward of the joint, wide enough to contain the whole neck → hole meets shoulders, front scoops
-            NeckHole("neck", nk.x, nk.y - 0.043, 0.105, 0.075, nk.z - 0.025),
+            # MPFB base male neck (incl. trapezius slope) spans x ±0.099, y −0.122..0.022 around joint-neck (y −0.007).
+            # Plane rises 0.45 m per m towards the back: front neckline ≈ joint −4.7 cm, back ≈ joint +1.2 cm.
+            NeckHole("neck", nk.x, nk.y - 0.035, 0.105, 0.09,
+                     Vector((nk.x, nk.y, nk.z - 0.005)), _n(0, -0.45, 1)),
             Plane("head", Vector((0, 0, nk.z + 0.04)), _n(0, 0, 1))]  # drops the head; the cylinder already holds the neck
     for s in ("l", "r"):
         sh, el = J[f"{s}-shoulder"], J[f"{s}-elbow"]
@@ -56,11 +59,11 @@ def pants_cuts(J):
             Plane("ankle", Vector((0, 0, (J["l-ankle"].z + J["r-ankle"].z) / 2 + 0.03)), _n(0, 0, -1))]
 
 GARMENTS = {
-    # cuts(J) → cut list; offset (m) from skin; laplacian smoothing passes; drop arm vertices entirely;
-    # clearance (min, max) from the skin along the body normal, enforced per state after smoothing — keeps layers
-    # in order (spike v1: smoothing pulled the tee in over the buttocks and the pants showed through).
-    "tee": dict(cuts=tee_cuts, offset=0.014, smooth=6, no_arms=False, clearance=(0.018, None)),
-    "pants": dict(cuts=pants_cuts, offset=0.008, smooth=4, no_arms=True, clearance=(0.006, 0.013)),
+    # Built inner layer first. cuts(J) → cut list; offset (m) from skin; outward-only smoothing passes; drop arm
+    # vertices entirely; min_skin = minimum distance from the skin; over = garment it is worn over and the gap kept
+    # above that garment's surface (spike v1: the tee dipped under the pants at the buttocks).
+    "pants": dict(cuts=pants_cuts, offset=0.008, smooth=20, no_arms=True, min_skin=0.006, over=None, bridge=0.05),
+    "tee": dict(cuts=tee_cuts, offset=0.012, smooth=20, no_arms=False, min_skin=0.014, over=("pants", 0.006), bridge=0.04),
 }
 
 def vertex_normals(polys, P):
@@ -167,7 +170,12 @@ def contour_cut(polys, cand, s):
         lo, hi = (a, b) if a < b else (b, a)
         k = ("e", lo, hi)
         if k not in pid:
-            t = s[lo] / (s[lo] - s[hi]); pid[k] = len(points); points.append((lo, hi, t))
+            t = s[lo] / (s[lo] - s[hi])
+            # a crossing right next to a kept vertex would duplicate it and leave a sliver face (spike v4: slit at the
+            # back of the hem) → reuse the vertex instead
+            if t < 0.08 and s[lo] <= 0: pid[k] = vert(lo)
+            elif t > 0.92 and s[hi] <= 0: pid[k] = vert(hi)
+            else: pid[k] = len(points); points.append((lo, hi, t))
         return pid[k]
     for poly in polys:
         if not all(v in cand for v in poly): continue
@@ -177,7 +185,8 @@ def contour_cut(polys, cand, s):
             b = poly[(i + 1) % len(poly)]
             if s[a] <= 0: out.append(vert(a))
             if (s[a] <= 0) != (s[b] <= 0): out.append(cross(a, b))
-        if len(out) >= 3: faces.append(out)
+        out = [x for i, x in enumerate(out) if x != out[i - 1]]  # merged crossings can repeat a vertex
+        if len(out) >= 3 and len(set(out)) == len(out): faces.append(out)
     # keep only the largest connected piece (drops stray islands, e.g. under the chin)
     parent = list(range(len(points)))
     def find(x):
@@ -204,34 +213,57 @@ def garment_object(name, faces, G):
     me.uv_layers.new(name="UVMap")
     return ob
 
-def shell(P, faces, offset, passes, body_n=None, clearance=(None, None)):
-    """Garment surface for one state: offset along normals, laplacian smooth (boundary fixed), then clamp the
-    distance from the skin (along the body normal) into `clearance`. P = skin positions of the garment points."""
+def shell(P, faces, offset, passes, body_n, lo, bridge=0.0):
+    """Garment surface for one state. P = skin positions of the garment points, body_n = skin normals,
+    lo = per-point minimum distance from the skin (incl. the layer below). Returns (positions, distance per point).
+    Steps: offset → bridge hollows (gluteal cleft, spine groove; spike v3 sank into them) → smooth → clamp to lo."""
     bm = bmesh.new(); vs = [bm.verts.new(p) for p in P]
     for f in faces:
         try: bm.faces.new([vs[i] for i in f])
         except ValueError: pass
     bm.verts.ensure_lookup_table(); bm.normal_update()
-    for v in bm.verts: v.co += v.normal * offset
+    kd = mathutils.kdtree.KDTree(len(P))
+    for i, p in enumerate(P): kd.insert(p, i)
+    kd.balance()
+    # cloth direction = skin normal averaged over 4 cm (same-facing skin only). Inside a hollow the local normals tilt
+    # towards each other; the averaged one points straight out, so lifting along it doesn't push cloth sideways.
+    raw_n, body_n = body_n, []
+    for i, p in enumerate(P):
+        acc = Vector()
+        for _q, j, _d in kd.find_range(p, 0.04):
+            if raw_n[j].dot(raw_n[i]) > 0.3: acc += raw_n[j]
+        body_n.append(acc.normalized() if acc.length > 1e-6 else raw_n[i])
+    for i, v in enumerate(vs): v.co += body_n[i] * offset
+    if bridge:
+        # cloth spans hollows: each point must sit at least as high (along its cloth direction) as any same-facing skin
+        # point within `bridge` metres, plus that point's clearance. Convex areas are unaffected (neighbours fall
+        # away); the other leg/arm faces the opposite way and is ignored. (spike v3: cloth sank into the cleft —
+        # outward-only smoothing alone stalls in a shallow crease)
+        need = list(lo)  # read neighbours from lo only — reading updated values cascades (+11 cm)
+        for i, p in enumerate(P):
+            n = body_n[i]
+            for q, j, _d in kd.find_range(p, bridge):
+                if raw_n[j].dot(n) > 0.3: need[i] = max(need[i], (q - p).dot(n) + lo[j])
+        for i, v in enumerate(vs):
+            d = (v.co - P[i]).dot(body_n[i])
+            if d < need[i]: v.co += body_n[i] * (need[i] - d)
+    # plain laplacian smoothing (both ways) evens out the bridge's small ridges; the final clamp below restores skin
+    # clearance and the layer order only — not the bridge — so a filled hollow stays filled but ridges can settle
     for _ in range(passes):
         new = {}
-        for v in bm.verts:
+        for v in vs:
             if v.is_boundary or not v.link_edges: continue
             avg = sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges)
             new[v] = v.co.lerp(avg, 0.5)
         for v, c in new.items(): v.co = c
-    # re-inflate what smoothing shrank: push out again by half the offset
-    bm.normal_update()
-    for v in bm.verts: v.co += v.normal * offset * 0.5
-    lo, hi = clearance
-    if body_n is not None:
-        for i, v in enumerate(vs):
-            n = body_n[i]; d = (v.co - P[i]).dot(n)
-            if lo is not None and d < lo: v.co += n * (lo - d)
-            elif hi is not None and d > hi: v.co -= n * (d - hi)
+    dist = []
+    for i, v in enumerate(vs):
+        n = body_n[i]; d = (v.co - P[i]).dot(n)
+        if d < lo[i]: v.co += n * (lo[i] - d); d = lo[i]
+        dist.append(d)
     out = [v.co.copy() for v in vs]
     bm.free()
-    return out
+    return out, dist
 
 def world_uv(ob):
     """Box-projected UVs in metres (1 UV unit = 1 m) so fabric tiles at a real-world size. No UI context needed."""
@@ -317,6 +349,7 @@ def main():
     J = {k: joints(base_body, pos[k]) for k in st}
     polys = [list(p.vertices) for p in base_body.data.polygons]
     BN = {k: vertex_normals(polys, pos[k]) for k in st}
+    layer_dist = {}
     for g, cfg in GARMENTS.items():
         cuts0 = cfg["cuts"](J["base"])
         bx = {v: arm_side(bones.get(v), J["base"]) for v in in_body}
@@ -329,7 +362,16 @@ def main():
         # same (edge, t) on every state → identical topology, cut edge follows the body as it morphs
         P = {k: [pos[k][a].lerp(pos[k][b], t) for a, b, t in points] for k in st}
         N = {k: [BN[k][a].lerp(BN[k][b], t).normalized() for a, b, t in points] for k in st}
-        G = {k: shell(P[k], faces, cfg["offset"], cfg["smooth"], N[k], cfg["clearance"]) for k in st}
+        G = {}
+        for k in st:
+            lo = [cfg["min_skin"]] * len(points)
+            if cfg["over"]:  # stay outside the lower layer: its distance from the skin + a gap
+                under, gap = cfg["over"]; ud = layer_dist[under][k]
+                for i, (a, b, t) in enumerate(points):
+                    if a in ud and b in ud: lo[i] = max(lo[i], ud[a] + (ud[b] - ud[a]) * t + gap)
+            G[k], dist = shell(P[k], faces, cfg["offset"], cfg["smooth"], N[k], lo, cfg["bridge"])
+            # distance per body vertex (original vertices only) for layers worn over this one
+            layer_dist.setdefault(g, {})[k] = {a: d for (a, b, t), d in zip(points, dist) if a == b}
         ob = garment_object(g, faces, G)
         world_uv(ob)
         meta["files"][g] = export([ob], os.path.join(OUT, "garments", g + ".glb"))

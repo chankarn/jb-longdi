@@ -1,5 +1,6 @@
 // Render order and asset mapping (US-14, US-16, US-28 AC4 fallback, US-34). Pure: unit-tested.
 import type { Outfit, Piece, Slot } from '@/features/match/types';
+import { secondaryHex } from '@/features/avatar3d/color';
 
 /** Bottom-to-top draw order: body → shoes → bottom → top → outer (layer_order 10/20/30/40). */
 export const DRAW_ORDER: Slot[] = ['shoes', 'bottom', 'top', 'outer'];
@@ -39,4 +40,10 @@ export function resolveLayers(o: Outfit, view: { mode: 'all' | 'solo'; soloSlot?
     out.push({ slot, assetKeys: keys, piece: p, fallback });
   }
   return out;
+}
+
+/** CSS colour variables of a piece. A two-colour pattern without a secondary colour uses the primary 25 % darker
+ *  (amend A4, same rule as the 3D shader). */
+export function pieceVars(p: Piece): { '--c-primary': string; '--c-secondary': string } {
+  return { '--c-primary': p.primary.hex, '--c-secondary': secondaryHex(p.primary.hex, p.secondary?.hex, p.pattern) };
 }

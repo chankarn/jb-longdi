@@ -80,3 +80,16 @@ describe('US-28 SVG conventions', () => {
     }
   });
 });
+
+describe('US-44 AC2 (2D): fallback secondary colour', () => {
+  it('US-44 AC2 (2D): Avatar uses shade for missing secondary on patterned pieces', async () => {
+    const { pieceVars } = await import('./layers');
+    const { shade } = await import('@/features/avatar3d/color');
+    const striped = P('top', 'tshirt_crew', { primary: { hex: '#808080', isNeutral: true }, pattern: 'stripe' });
+    expect(pieceVars(striped)['--c-secondary']).toBe(shade('#808080', -0.25));
+    const plain = P('top', 'tshirt_crew', { primary: { hex: '#808080', isNeutral: true } });
+    expect(pieceVars(plain)['--c-secondary']).toBe('#808080');
+    const two = P('top', 'tshirt_crew', { pattern: 'stripe', secondary: { hex: '#112233', isNeutral: false } });
+    expect(pieceVars(two)['--c-secondary']).toBe('#112233');
+  });
+});

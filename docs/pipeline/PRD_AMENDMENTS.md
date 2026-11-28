@@ -21,7 +21,7 @@
 - Problem: ImagePicker ของ kit กำหนด `accept="image/png,image/jpeg,image/webp"` ตายตัว หน้าต่างเลือกไฟล์จึงซ่อน .heic (ที่ PRD รองรับ) และ .avif (รูปที่ดาวน์โหลดจากเว็บมักเป็น AVIF)
 - Proposed text: AC1 "…เลือกไฟล์ jpg, png, webp, heic หรือ avif ขนาดไม่เกิน 10 MB…" · AC2 ข้อความ "รองรับ jpg, png, webp, heic, avif ไม่เกิน 10 MB"
 
-## A4 — สีรองที่ขาดของลาย 3D (Phase 2)   status: open
+## A4 — สีรองที่ขาดของลาย 3D (Phase 2)   status: applied
 - Raised by: sa (2026-11-29)
 - PRD location: docs/phase2/PRD.md US-44 AC2
 - Kind: fact

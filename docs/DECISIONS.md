@@ -79,4 +79,4 @@
 - [sa] ADR-P2-5 fallback ทั้งหุ่นเป็น 2D เมื่อมีชิ้นขาด 3D
 - [sa] ไฟล์นอก `features/avatar3d/stage/` ห้าม import three (มี test) · Canvas `frameloop="demand"` · ส่วนสูงจริงวัดที่ 5 ค่า macro ลง manifest แล้ว morph map แบบ piecewise
 - [sa] ลบหน้า `/lab/3d` และ `spike_build.py` ในก้อน 4 เมื่อ build.py สร้างผลเท่า spike
-- [sa] เสนอ amend A4 (US-44 AC2 สีรองที่ขาด) status open รอผู้ใช้
+- [ba] amend A4 (US-44 AC2: สีรองที่ขาด = shade(primary, -0.25) ทั้ง 3D และ 2D) — ผู้ใช้อนุมัติ 2026-11-29 พร้อม blueprint

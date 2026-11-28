@@ -797,6 +797,25 @@ export const th = {
   'admin.pre.not_passed': 'ยังไม่ผ่าน {n}',
   'admin.pre.must_pass': 'ต้องสอบผ่านก่อนจึงเรียนขั้นถัดไปได้',
   'admin.pre.note': 'เงื่อนไขคือ "สอบผ่าน" (ผลยังไม่หมดอายุ) ไม่ใช่แค่เรียนจบ · ผู้เรียนที่ยังไม่ผ่าน Step ก่อนหน้าจะเห็นคอร์สถูกล็อก · แก้ไข Prerequisite ทำใน wizard ขั้นที่ 2 เท่านั้น',
+  // หุ่น 3D (Phase 2)
+  'avatar3d.mode2d': "2D",
+  'avatar3d.mode3d': "3D",
+  'avatar3d.modeLabel': "รูปแบบหุ่น",
+  'avatar3d.noWebgl': "เบราว์เซอร์นี้แสดง 3D ไม่ได้",
+  'avatar3d.slow': "เครื่องนี้แสดง 3D ช้า เปลี่ยนเป็น 2D ให้แล้ว",
+  'avatar3d.loadFailed': "โหลดหุ่น 3D ไม่สำเร็จ",
+  'avatar3d.contextLost': "3D หยุดทำงาน เปลี่ยนเป็น 2D ให้แล้ว",
+  'avatar3d.shapeFailed': "โหลดโมเดล {name} ไม่สำเร็จ",
+  'avatar3d.missing': "ยังไม่มี 3D: {names}",
+  'avatar3d.hideMissing': "ดู 3D โดยไม่ใส่ชิ้นนี้",
+  'avatar3d.hiding': "กำลังซ่อน: {names}",
+  'avatar3d.show2d': "แสดง 2D ทั้งชุด",
+  'avatar3d.loading': "กำลังโหลดหุ่น 3D… {pct}%",
+  'avatar3d.bmiCap': "หุ่นแสดงได้ถึง BMI 45",
+  'avatar3d.rotateLeft': "หมุนซ้าย",
+  'avatar3d.rotateRight': "หมุนขวา",
+  'avatar3d.front': "มุมหน้า",
+  'avatar3d.badge2d': "2D",
 } as const;
 
 export type DictKey = keyof typeof th;

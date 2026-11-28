@@ -57,3 +57,14 @@ export const TILE_M: Record<string, number> = {
   fabric: 0.2, denim: 0.25, knit: 0.18, corduroy: 0.12, linen: 0.25, nylon: 0.4,
   fleece: 0.25, leather: 0.35, suede: 0.25, canvas: 0.25, mesh: 0.12,
 };
+
+/** Height (cm) the avatar shows at signed height influence s (= height_up − height_down), from the manifest table. */
+export function heightAt(heights: [number, number][], s: number): number {
+  const t = [...heights].sort((a, b) => a[0] - b[0]);
+  if (s <= t[0][0]) return t[0][1];
+  for (let i = 1; i < t.length; i++) {
+    const [s0, c0] = t[i - 1], [s1, c1] = t[i];
+    if (s <= s1) return c0 + ((s - s0) / (s1 - s0)) * (c1 - c0);
+  }
+  return t[t.length - 1][1];
+}

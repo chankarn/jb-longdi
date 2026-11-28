@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { WEIGHT_UP_MAX, bmiNotice, morphInfluences, weightMacro } from './morph';
+import { WEIGHT_UP_MAX, bmiNotice, heightAt, morphInfluences, weightMacro } from './morph';
 
 /** Same shape as manifest.heights: [s, cm], s = height_up − height_down. */
 const H: [number, number][] = [[-1, 127.3], [-0.5, 145.0], [0, 162.87], [0.5, 198.0], [1, 233.04]];
@@ -48,6 +48,13 @@ describe('morph influences from the manifest height table', () => {
   test('US-38 AC4: bmiNotice only above 45', () => {
     expect(bmiNotice(175, 137.8)).toBe(false); // BMI 44.996
     expect(bmiNotice(175, 140)).toBe(true);
+  });
+
+  test('US-38 AC2: heightAt interpolates the table and is the inverse of the height influence', () => {
+    expect(heightAt(H, 0)).toBeCloseTo(162.87, 6);
+    expect(heightAt(H, 0.25)).toBeCloseTo((162.87 + 198.0) / 2, 6);
+    const m = at(181, 22);
+    expect(heightAt(H, m.height_up - m.height_down)).toBeCloseTo(181, 6);
   });
 
   test('weight macro: BMI 15 → 0, 22 → 0.5, 32+ → 1', () => {

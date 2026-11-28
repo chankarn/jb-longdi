@@ -20,6 +20,7 @@ export const Manifest3DSchema = z.object({
   girth: z.object({ up: z.number(), down: z.number() }),
   body: z.object({ file: glb, vertices: z.number(), bytes: z.number() }),
   shapes: z.record(shape),
+  shoeTextures: z.record(z.object({ diffuse: z.string(), normal: z.string().nullable() })).optional(),
 });
 export type Manifest3D = z.infer<typeof Manifest3DSchema>;
 export type ManifestShape = Manifest3D['shapes'][string];

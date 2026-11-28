@@ -1,0 +1,92 @@
+{
+  "morphs": [
+    "height_down",
+    "height_up",
+    "weight_down",
+    "weight_up"
+  ],
+  "heights": [
+    [
+      -1.0,
+      127.3
+    ],
+    [
+      -0.5,
+      145.08
+    ],
+    [
+      0.0,
+      162.87
+    ],
+    [
+      0.5,
+      197.95
+    ],
+    [
+      1.0,
+      233.04
+    ]
+  ],
+  "girth": {
+    "up": 1.0086,
+    "down": 0.9974
+  },
+  "shapes": {
+    "pants-skinny": {
+      "file": "garments/pants-skinny.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 1404,
+      "bytes": 126080
+    },
+    "pants-straight": {
+      "file": "garments/pants-straight.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 1404,
+      "bytes": 125780
+    },
+    "shoe-canvas-low": {
+      "file": "shoes/shoe-canvas-low.glb",
+      "slot": "shoes",
+      "kind": "shape",
+      "vertices": 1594,
+      "bytes": 135396,
+      "hidesFeet": true,
+      "soleHex": "#F2F0EA"
+    },
+    "shoe-derby": {
+      "file": "shoes/shoe-derby.glb",
+      "slot": "shoes",
+      "kind": "shape",
+      "vertices": 1722,
+      "bytes": 161856,
+      "hidesFeet": true,
+      "soleHex": "#2B2420"
+    },
+    "tee-crew": {
+      "file": "garments/tee-crew.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 1929,
+      "bytes": 151216
+    }
+  },
+  "shoeTextures": {
+    "shoe-canvas-low": {
+      "diffuse": "clothes/shoes05/shoes05_diffuse.png",
+      "normal": null
+    },
+    "shoe-derby": {
+      "diffuse": "clothes/shoes01/shoes01_diffuse.png",
+      "normal": "clothes/shoes01/shoes01_normal.png"
+    }
+  },
+  "body": {
+    "file": "body.glb",
+    "vertices": 15645,
+    "bytes": 1320444
+  },
+  "version": 1,
+  "generatedBy": "scripts/blender/build.py@90f9996"
+}

@@ -1,0 +1,125 @@
+# Build every 3D file of the app: public/3d/body.glb, garments/*.glb, shoes/*.glb, manifest.json (US-35).
+# Headless:  npm run 3d:build [-- --only tee-crew,pants-straight]
+# Via MCP:   exec(open(r"<repo>/scripts/blender/build.py", encoding="utf-8").read(), {"ARGV": ["--repo", r"<repo>"], "__name__": "__main__"})
+import sys, os, importlib
+
+
+def parse_args(argv):
+    a = {"repo": os.getcwd(), "out": "public/3d", "only": None}
+    it = iter(argv)
+    for x in it:
+        if x == "--repo": a["repo"] = next(it)
+        elif x == "--out": a["out"] = next(it)
+        elif x == "--only": a["only"] = [k for k in next(it).split(",") if k]
+    return a
+
+
+ARGS = parse_args(globals().get("ARGV") or (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []))
+sys.path.insert(0, os.path.join(ARGS["repo"], "scripts", "blender"))
+import lib.common, lib.cuts, lib.shell, lib.shoes, lib.body, lib.export  # noqa: E402
+for m in (lib.common, lib.cuts, lib.shell, lib.shoes, lib.body, lib.export): importlib.reload(m)  # MCP re-runs
+from lib.common import H, STATES, PROXIES, SKIN, scene, coords, joints, arm_side, dominant_bones, vertex_normals, submesh, garment_object, mpfb_data  # noqa: E402
+from lib.cuts import SHAPES, contour_cut, deps  # noqa: E402
+from lib.shell import shell, fit_legs, smooth_points, clearance, layer_distances  # noqa: E402
+from lib import shoes as SH, body as B, export as X  # noqa: E402
+
+
+def main(args):
+    out = os.path.join(args["repo"], args["out"])
+    wanted = args["only"] or list(SHAPES)
+    unknown = [k for k in wanted if k not in SHAPES]
+    if unknown: raise SystemExit(f"unknown shape(s): {unknown}")
+    build = deps(wanted)
+    shoe_specs = {k: SHAPES[k] for k in build if SHAPES[k]["method"] == "mhclo"}
+    all_shoes = [v for v in SHAPES.values() if v["method"] == "mhclo"]
+
+    scene()
+    st = B.build_states(shoe_specs)
+    base_body = st["base"][0]
+    pos = B.positions(st)
+    in_body = B.body_vertices(base_body)
+    J = {k: joints(base_body, pos[k]) for k in st}
+    manifest = {"morphs": [k for k in STATES if k != "base"], "heights": B.measure_heights(pos, in_body),
+                "girth": B.measure_girth(pos, in_body, J["base"]), "shapes": {}, "shoeTextures": {}}
+
+    # body: feet covered by any shoe go to a separate "feet" mesh the app hides while shoes are worn (spike v7)
+    body_faces = [p.index for p in base_body.data.polygons if all(v in in_body for v in p.vertices)]
+    covered = SH.delete_verts(all_shoes)
+    fs = {f for f in body_faces if any(v in covered for v in base_body.data.polygons[f].vertices)}
+    body = submesh("body", base_body, [f for f in body_faces if f not in fs], pos)
+    feet = submesh("feet", base_body, sorted(fs), pos)
+    skin_mat = X.simple_material("skin", os.path.join(mpfb_data(), *SKIN))
+    body.data.materials.append(skin_mat); feet.data.materials.append(skin_mat)
+    parts = [body, feet]
+    for typ, _ in PROXIES:
+        src = st["base"][1][typ]
+        o = submesh(typ.lower(), src, [p.index for p in src.data.polygons], {k: coords(v[1][typ]) for k, v in st.items()})
+        o.data.materials.append(X.simple_material(typ.lower(), X.proxy_texture(src), alpha=typ != "Eyes"))
+        parts.append(o)
+    size = X.export_glb(parts, os.path.join(out, "body.glb"))
+    manifest["body"] = {"file": "body.glb", "vertices": sum(len(o.data.vertices) for o in parts), "bytes": size}
+
+    ankle_z = (J["base"]["l-ankle"].z + J["base"]["r-ankle"].z) / 2
+    sock_pts = {}
+    for key, cfg in shoe_specs.items():
+        src = st["base"][1]["shoe:" + key]
+        spos = {k: coords(v[1]["shoe:" + key]) for k, v in st.items()}
+        o = submesh(key, src, [p.index for p in src.data.polygons], spos)
+        socks = SH.split_parts(o, key, cfg, ankle_z)
+        for k in st: sock_pts.setdefault(k, []).extend(spos[k][v] for v in socks)
+        if key in wanted:
+            f = f"shoes/{key}.glb"
+            manifest["shapes"][key] = {"file": f, "slot": "shoes", "kind": "shape", "vertices": len(o.data.vertices),
+                                       "bytes": X.export_glb([o], os.path.join(out, f)), "hidesFeet": True, "soleHex": cfg["sole_hex"]}
+            manifest["shoeTextures"][key] = SH.texture_paths(cfg)
+
+    rig = H.add_builtin_rig(base_body, "default", import_weights=True)  # bone weights only, to cut arm regions
+    bones = dominant_bones(base_body)
+    if rig: rig.hide_viewport = rig.hide_render = True
+    polys = [list(p.vertices) for p in base_body.data.polygons]
+    BN = {k: vertex_normals(polys, pos[k]) for k in st}
+    bx = {v: arm_side(bones.get(v)) for v in in_body}
+    layer_dist = {}
+    for key in build:
+        cfg = SHAPES[key]
+        if cfg["method"] != "shell": continue
+        cuts0 = cfg["cuts"](J["base"])
+        def applies(c, v, p):  # sleeve cuts apply only to arm vertices on that side
+            if c.side is None: return True
+            return bx[v] is not None and ((p.x > 0) == (J["base"][f"{c.side}-shoulder"].x > 0))
+        cand = {v for v in in_body if not (cfg["no_arms"] and bx[v])}
+        s = {v: max([c.sd(pos["base"][v]) for c in cuts0 if applies(c, v, pos["base"][v])] or [-1.0]) for v in cand}
+        points, faces = contour_cut(polys, cand, s)
+        # same (edge, t) on every state → identical topology; the cut edge follows the body as it morphs
+        P = {k: [pos[k][a].lerp(pos[k][b], t) for a, b, t in points] for k in st}
+        N = {k: [BN[k][a].lerp(BN[k][b], t).normalized() for a, b, t in points] for k in st}
+        G = {}
+        for k in st:
+            over = cfg.get("over")
+            lo = clearance(points, cfg["min_skin"], layer_dist[over[0]][k] if over else None, over[1] if over else 0.0,
+                           sock_pts.get(k) if cfg.get("over_socks") else None, P[k], N[k])
+            G[k], dist = shell(P[k], faces, cfg["offset"], cfg["smooth"], N[k], lo, cfg["bridge"])
+            if cfg.get("fit"):  # fit → smooth the radial push's ripples → fit again so smoothing can't narrow it
+                fitted, moved = fit_legs(G[k], J[k], cfg["fit"])
+                G[k] = fit_legs(smooth_points(fitted, faces, 8, moved), J[k], cfg["fit"])[0]
+                for i in moved:  # smoothing pulled the convex knee front into the skin (spike v6) → re-clamp
+                    d = (G[k][i] - P[k][i]).dot(N[k][i])
+                    if d < cfg["min_skin"]: G[k][i] = G[k][i] + N[k][i] * (cfg["min_skin"] - d)
+            layer_dist.setdefault(key, {})[k] = layer_distances(points, dist)
+        if key in wanted:
+            ob = garment_object(key, faces, G)
+            X.world_uv(ob)
+            f = f"garments/{key}.glb"
+            manifest["shapes"][key] = {"file": f, "slot": cfg["slot"], "kind": "shape", "vertices": len(ob.data.vertices),
+                                       "bytes": X.export_glb([ob], os.path.join(out, f))}
+
+    for _k, (b, prox) in st.items():  # hide the state rigs; exported objects stay visible for previews
+        for o in [b, *prox.values()]: o.hide_viewport = o.hide_render = True
+    data = X.write_manifest(out, args["repo"], manifest)
+    for k in wanted: print(f"BUILD {k}: {data['shapes'][k].get('vertices')} verts, {data['shapes'][k].get('bytes')} bytes")
+    print("BUILD heights", data["heights"], "girth", data["girth"])
+    return data
+
+
+if __name__ == "__main__":
+    result = main(ARGS)

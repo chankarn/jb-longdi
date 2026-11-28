@@ -28,16 +28,16 @@ async function main() {
   await shoes();
 }
 
-/** Shoe uppers (spike): the MakeHuman shoe texture → grayscale tone (same centring as fabrics) + normal map, 1024 px,
- *  written to public/3d/shoes/<key>/. Paths come from public/3d/spike-meta.json written by spike_build.py. */
+/** Shoe uppers: the MakeHuman shoe texture → grayscale tone (same centring as fabrics) + normal map, 1024 px,
+ *  written to public/3d/shoes/<key>/. Paths come from `shoeTextures` in public/3d/manifest.json (scripts/blender/build.py). */
 async function shoes() {
-  const metaPath = path.resolve('public/3d/spike-meta.json');
-  let meta: { shoes?: Record<string, { diffuse: string; normal: string | null }> };
-  try { meta = JSON.parse(await fs.readFile(metaPath, 'utf8')); } catch { console.log('skip  shoes (no spike-meta.json)'); return; }
+  const metaPath = path.resolve('public/3d/manifest.json');
+  let meta: { shoeTextures?: Record<string, { diffuse: string; normal: string | null }> };
+  try { meta = JSON.parse(await fs.readFile(metaPath, 'utf8')); } catch { console.log('skip  shoes (no manifest.json)'); return; }
   // texture paths in the meta are relative to MPFB's user data folder (override with MPFB_DATA)
   const mpfb = process.env.MPFB_DATA
     ?? path.join(process.env.APPDATA ?? '', 'Blender Foundation', 'Blender', '5.2', 'extensions', '.user', 'blender_org', 'mpfb', 'data');
-  for (const [key, rel] of Object.entries(meta.shoes ?? {})) {
+  for (const [key, rel] of Object.entries(meta.shoeTextures ?? {})) {
     const s = { diffuse: path.join(mpfb, rel.diffuse), normal: rel.normal ? path.join(mpfb, rel.normal) : null };
     try { await fs.access(s.diffuse); } catch { console.log(`skip  shoe ${key} (texture not found under ${mpfb}; set MPFB_DATA)`); continue; }
     const out = path.resolve('public/3d/shoes', key);

@@ -16,13 +16,13 @@ const Avatar3D = dynamic(() => import('./Avatar3D'), {
 type Slot = { on: boolean; colorId: number; material: string };
 /** Spike: two leg fits exported by scripts/blender/spike_build.py. */
 const PANTS_FITS = [
-  { key: 'skinny', label: 'สกินนี่', model: '/3d/garments/pants.glb' },
-  { key: 'straight', label: 'ขาตรง', model: '/3d/garments/pants_straight.glb' },
+  { key: 'skinny', label: 'สกินนี่', model: '/3d/garments/pants-skinny.glb' },
+  { key: 'straight', label: 'ขาตรง', model: '/3d/garments/pants-straight.glb' },
 ] as const;
-/** Spike: two MakeHuman shoes exported by spike_build.py (sole colour from public/3d/spike-meta.json). */
+/** Spike: two MakeHuman shoes exported by scripts/blender/build.py (sole colour from public/3d/manifest.json). */
 const SHOES = [
-  { key: 'sneaker', label: 'ผ้าใบ', soleHex: '#F2F0EA', normal: false },
-  { key: 'derby', label: 'หนังผูกเชือก', soleHex: '#2B2420', normal: true },
+  { key: 'shoe-canvas-low', label: 'ผ้าใบ', soleHex: '#F2F0EA', normal: false },
+  { key: 'shoe-derby', label: 'หนังผูกเชือก', soleHex: '#2B2420', normal: true },
 ] as const;
 
 export function Lab3DScreen({ profile, catalog }: { profile: { heightCm: number; weightKg: number }; catalog: Pick<Catalog, 'colors' | 'materials'> }) {
@@ -39,7 +39,7 @@ export function Lab3DScreen({ profile, catalog }: { profile: { heightCm: number;
   const mats = (cat: string) => catalog.materials.filter((m) => m.categoryKeys.includes(cat));
 
   const garments: Garment3D[] = [
-    ...(top.on ? [{ slot: 'top' as const, model: '/3d/garments/tee.glb', hex: hex(top.colorId), material: top.material }] : []),
+    ...(top.on ? [{ slot: 'top' as const, model: '/3d/garments/tee-crew.glb', hex: hex(top.colorId), material: top.material }] : []),
     ...(bottom.on ? [{ slot: 'bottom' as const, model: PANTS_FITS.find((f) => f.key === fit)!.model, hex: hex(bottom.colorId), material: bottom.material }] : []),
     ...(shoes.on ? [{
       slot: 'shoes' as const, model: `/3d/shoes/${shoe.key}.glb`, hex: hex(shoes.colorId), material: shoes.material,

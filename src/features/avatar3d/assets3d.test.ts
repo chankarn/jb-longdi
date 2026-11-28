@@ -1,0 +1,71 @@
+// Checks the generated 3D files in public/3d (US-35, NFR sizes). Reads the glb JSON chunk with node:fs, no three/WebGL.
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, test } from 'vitest';
+
+const DIR = path.resolve('public/3d');
+const MORPHS = ['height_up', 'height_down', 'weight_up', 'weight_down'];
+const MACHINE_PATH = /[A-Za-z]:\\|\/Users\/|\\Users\\/;
+
+interface Gltf {
+  meshes?: { extras?: { targetNames?: string[] }; primitives: { attributes: Record<string, number>; targets?: Record<string, number>[] }[] }[];
+  accessors: { count: number }[];
+}
+function readGlbJson(file: string): { json: Gltf; text: string } {
+  const buf = fs.readFileSync(file);
+  if (buf.readUInt32LE(0) !== 0x46546c67) throw new Error(`${file}: not a glb`);
+  const len = buf.readUInt32LE(12);
+  const text = buf.subarray(20, 20 + len).toString('utf8');
+  return { json: JSON.parse(text) as Gltf, text };
+}
+const manifestPath = path.join(DIR, 'manifest.json');
+const readManifest = () => JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+  body: { file: string; bytes: number };
+  shapes: Record<string, { file?: string; kind: string; bytes?: number }>;
+};
+const shapeFiles = () => {
+  const m = readManifest();
+  return Object.entries(m.shapes).filter(([, s]) => s.kind === 'shape').map(([k, s]) => [k, s.file!, s.bytes!] as const);
+};
+
+describe('generated 3D assets', () => {
+  test('US-35 AC1: manifest lists body + every file under public/3d/{garments,shoes}', () => {
+    const m = readManifest();
+    const listed = new Set([m.body.file, ...Object.values(m.shapes).flatMap((s) => (s.file ? [s.file] : []))]);
+    const onDisk = ['garments', 'shoes'].flatMap((d) => (fs.existsSync(path.join(DIR, d)) ? fs.readdirSync(path.join(DIR, d)).filter((f) => f.endsWith('.glb')).map((f) => `${d}/${f}`) : []));
+    for (const f of onDisk) expect(listed, f).toContain(f);
+    for (const f of listed) expect(fs.existsSync(path.join(DIR, f)), f).toBe(true);
+  });
+
+  test('US-35 AC2: every shape has the 4 morphs with as many vertices as the base mesh', () => {
+    for (const file of [readManifest().body.file, ...shapeFiles().map(([, f]) => f)]) {
+      const { json } = readGlbJson(path.join(DIR, file));
+      for (const mesh of json.meshes ?? []) {
+        expect([...(mesh.extras?.targetNames ?? [])].sort(), file).toEqual([...MORPHS].sort());
+        for (const p of mesh.primitives) {
+          expect(p.targets?.length, file).toBe(4);
+          for (const t of p.targets!) expect(json.accessors[t.POSITION].count, file).toBe(json.accessors[p.attributes.POSITION].count);
+        }
+      }
+    }
+  });
+
+  test('US-35 AC4: no machine paths in manifest or glb JSON', () => {
+    expect(fs.readFileSync(manifestPath, 'utf8')).not.toMatch(MACHINE_PATH);
+    for (const file of [readManifest().body.file, ...shapeFiles().map(([, f]) => f)]) {
+      expect(readGlbJson(path.join(DIR, file)).text, file).not.toMatch(MACHINE_PATH);
+    }
+  });
+
+  test('NFR: file sizes', () => {
+    const m = readManifest();
+    const bodySize = fs.statSync(path.join(DIR, m.body.file)).size;
+    expect(bodySize).toBeLessThanOrEqual(1_500_000);
+    expect(m.body.bytes).toBe(bodySize);
+    for (const [k, f, bytes] of shapeFiles()) {
+      const size = fs.statSync(path.join(DIR, f)).size;
+      expect(size, k).toBeLessThanOrEqual(250_000);
+      expect(bytes, k).toBe(size);
+    }
+  });
+});

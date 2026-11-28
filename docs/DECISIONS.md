@@ -59,3 +59,15 @@
 - [dev] backup/restore ใช้ adm-zip (zip + unzip ตัวเดียว) แทน archiver · restore ปฏิเสธถ้าพอร์ต 3500 ยังเปิดอยู่ และกัน zip-slip
 - [qa] QA round 1 (docs/QA_REPORT.md): แก้ B1 หน้า DB ล่มแสดงข้อความถูกต้องด้วยการเช็กฝั่ง server ใน `(app)/layout.tsx`, B2 ลบสีที่ชิ้นทดลองในลุคใช้อยู่, B3 ถอดชิ้นที่เปลี่ยนหมวดออกจากชุดค้าง, B4 ขนาดตัวอักษร/ปุ่มบนมือถือ · gap ที่เหลือ: i18n ภาษาอังกฤษ, tap target ของ kit (KIT_ISSUES K1), ปุ่มลบแท็กใน UI
 - [dev][DEVIATION] ฟอร์มชิ้นงานใช้ `FileDrop` ของ kit แทน `admin/ImagePicker` — why: ImagePicker ฝัง accept png/jpeg/webp ทำให้หน้าต่างเลือกไฟล์ซ่อน .heic/.avif · เพิ่มรองรับ AVIF (sharp อ่านได้เอง) ตาม amend A3 · แจ้งคลังใน KIT_ISSUES K3
+
+## Phase 2 kickoff (2026-11-29)
+- [kickoff] Phase 2 เอกสารอยู่ใน `docs/phase2/` (PRD, blueprint, แผนก้อน) branch `phase2/3d` แตกจาก `spike/3d` — why: PRD Phase 1 ยังใช้อยู่ทั้งหมด ไม่อยากปนกัน — alternatives: แก้ `docs/PRD.md` แบบ CR
+- [kickoff] ผู้ใช้เลือก: หุ่นชายอย่างเดียว · ชุดเข้ารูปก่อน · สวิตช์ 2D/3D · น้ำหนักแนว spike (แม่นถึง BMI 32 ดันต่อถึง 45)
+- [ba] ก้อน 4 = เสื้อยืด 5 ทรง + กางเกง jeans/chino × ทรงขา skinny/slim/straight/tapered + รองเท้า canvas_low/court/derby · ก้อน 5 = ทรงเข้ารูปที่เหลือ + หน้าลุค + มือถือ · ก้อน 6 = ทรงหลวมด้วย cloth sim — why: ก้อน 4 พิสูจน์ท่อครบทุก slot ด้วยทรงที่ใกล้ spike ที่สุด — alternatives: เรียงตามของในตู้, ทำทีละหมวด
+- [ba] กางเกงขายาว: รูปทรงมาจากทรงขา (`fits.asset_3d`) รายละเอียดแบบมาจาก `styles.asset_3d` เป็น normal/tone map · จ็อกเกอร์/วอร์มมีรูปทรงของตัวเอง — why: 4 ทรงขา × 6 แบบ ไม่ต้องสร้าง 24 mesh — alternatives: mesh ต่อคู่แบบ×ทรงขา
+- [ba] `asset_3d` เก็บ key ใน `public/3d/manifest.json` ไม่ใช่ path — why: ย้ายไฟล์/เปลี่ยนชื่อไม่ต้องแก้ DB — alternatives: เก็บ path ตรง
+- [ba] ชุดที่มีทรงไม่มี 3D → แสดง 2D ทั้งตัว + ปุ่ม "ดู 3D โดยไม่ใส่ชิ้นนี้" — why: หุ่นผสม 2D/3D ทำไม่ได้ และการแสดง 3D ที่ขาดชิ้นเงียบๆ ทำให้เข้าใจผิด — alternatives: แสดง 3D แล้วซ่อนชิ้นเงียบๆ
+- [ba] สลับเป็น 2D เองเมื่อค่ากลางเวลาต่อเฟรม > 50 ms ใน 3 วินาทีแรก (ครั้งเดียว) — why: "เครื่องช้า" ต้องวัดได้ — alternatives: เช็ก hardwareConcurrency, ไม่สลับเอง
+- [ba] การ์ดลุคใช้หุ่น 2D ย่อเหมือนเดิม 3D อยู่ใน Dialog "ดู 3D" — why: WebGL context ต่อการ์ดเกินขีดจำกัดของเบราว์เซอร์ — alternatives: render ภาพนิ่งจาก 3D ไว้ล่วงหน้า
+- [ba] ลาย: stripe แถบ 1.5 ซม. · check ช่อง 3 ซม. · print = จุดสีรอง 4 ซม. · other = สีหลักล้วน — why: ต้องมีค่าที่ทดสอบได้ ปรับได้ที่ checkpoint — alternatives: texture ลายต่อทรง
+- [ba] เสื้อปล่อยชายทับกางเกงเสมอ ไม่มีโหมดเหน็บ · ตัวนอกเปิดหน้าแสดงแบบปิด 1 แบบ (open question 4)

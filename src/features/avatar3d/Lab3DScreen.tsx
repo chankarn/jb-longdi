@@ -14,6 +14,11 @@ const Avatar3D = dynamic(() => import('./Avatar3D'), {
 });
 
 type Slot = { on: boolean; colorId: number; material: string };
+/** Spike: two leg fits exported by scripts/blender/spike_build.py. */
+const PANTS_FITS = [
+  { key: 'skinny', label: 'สกินนี่', model: '/3d/garments/pants.glb' },
+  { key: 'straight', label: 'ขาตรง', model: '/3d/garments/pants_straight.glb' },
+] as const;
 
 export function Lab3DScreen({ profile, catalog }: { profile: { heightCm: number; weightKg: number }; catalog: Pick<Catalog, 'colors' | 'materials'> }) {
   const [h, setH] = React.useState(profile.heightCm);
@@ -21,15 +26,16 @@ export function Lab3DScreen({ profile, catalog }: { profile: { heightCm: number;
   const pick = (name: string) => catalog.colors.find((c) => c.nameEn?.toLowerCase() === name)?.id ?? catalog.colors[0].id;
   const [top, setTop] = React.useState<Slot>({ on: true, colorId: pick('white'), material: 'fabric' });
   const [bottom, setBottom] = React.useState<Slot>({ on: true, colorId: pick('navy'), material: 'denim' });
+  const [fit, setFit] = React.useState<(typeof PANTS_FITS)[number]['key']>('straight');
   const hex = (id: number) => catalog.colors.find((c) => c.id === id)?.hex ?? '#888888';
   const mats = (cat: string) => catalog.materials.filter((m) => m.categoryKeys.includes(cat));
 
   const garments: Garment3D[] = [
     ...(top.on ? [{ slot: 'top' as const, model: '/3d/garments/tee.glb', hex: hex(top.colorId), material: top.material }] : []),
-    ...(bottom.on ? [{ slot: 'bottom' as const, model: '/3d/garments/pants.glb', hex: hex(bottom.colorId), material: bottom.material }] : []),
+    ...(bottom.on ? [{ slot: 'bottom' as const, model: PANTS_FITS.find((f) => f.key === fit)!.model, hex: hex(bottom.colorId), material: bottom.material }] : []),
   ];
 
-  const slotControls = (label: string, cat: string, s: Slot, set: (s: Slot) => void) => (
+  const slotControls = (label: string, cat: string, s: Slot, set: (s: Slot) => void, extra?: React.ReactNode) => (
     <Card className="space-y-3 p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-semibold text-ink">{label}</span>
@@ -45,6 +51,7 @@ export function Lab3DScreen({ profile, catalog }: { profile: { heightCm: number;
           {mats(cat).map((m) => <option key={m.key} value={m.key}>{m.nameTh}</option>)}
         </Select>
       </Field>
+      {extra}
     </Card>
   );
 
@@ -68,7 +75,13 @@ export function Lab3DScreen({ profile, catalog }: { profile: { heightCm: number;
             </Field>
           </Card>
           {slotControls('เสื้อยืด', 'top', top, setTop)}
-          {slotControls('กางเกงขายาว', 'bottom', bottom, setBottom)}
+          {slotControls('กางเกงขายาว', 'bottom', bottom, setBottom, (
+            <Field label="ทรงขา">
+              <Select value={fit} onChange={(e) => setFit(e.target.value as typeof fit)}>
+                {PANTS_FITS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+              </Select>
+            </Field>
+          ))}
         </div>
       </div>
     </div>

@@ -29,12 +29,14 @@
     "weight_up": 1.6287
   },
   "files": {
-    "body": 1314136,
-    "pants": 126200,
-    "tee": 151212
+    "body": 1314096,
+    "pants": 126196,
+    "tee": 151208,
+    "pants_straight": 125612
   },
   "faces": {
     "pants": 1360,
-    "tee": 1866
+    "tee": 1866,
+    "pants_straight": 1360
   }
 }

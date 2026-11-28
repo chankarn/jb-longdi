@@ -64,7 +64,60 @@ GARMENTS = {
     # above that garment's surface (spike v1: the tee dipped under the pants at the buttocks).
     "pants": dict(cuts=pants_cuts, offset=0.008, smooth=20, no_arms=True, min_skin=0.009, over=None, bridge=0.05),
     "tee": dict(cuts=tee_cuts, offset=0.012, smooth=20, no_arms=False, min_skin=0.014, over=("pants", 0.010), bridge=0.04),
+    # same pants with a straight leg (fit step after the shell); the tee is fitted over the skinny pants, which share
+    # the waist/hip region, so it fits over both
+    "pants_straight": dict(cuts=pants_cuts, offset=0.008, smooth=20, no_arms=True, min_skin=0.009, over=None, bridge=0.05,
+                           fit="straight"),
 }
+
+def smooth_points(G, faces, passes, only):
+    """Plain laplacian smoothing of the garment points in `only` (boundary fixed). Restricted to the fitted lower leg:
+    smoothing the whole garment shrank the thighs into the skin (spike v6)."""
+    bm = bmesh.new(); vs = [bm.verts.new(p) for p in G]
+    for f in faces:
+        try: bm.faces.new([vs[i] for i in f])
+        except ValueError: pass
+    sel = [vs[i] for i in only]
+    for _ in range(passes):
+        new = {v: v.co.lerp(sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges), 0.5)
+               for v in sel if v.link_edges and not v.is_boundary}
+        for v, c in new.items(): v.co = c
+    out = [v.co.copy() for v in vs]; bm.free()
+    return out
+
+def fit_legs(G, J, fit, ease=0.006, bins=24):
+    """Leg fit: from the knee down every leg cross-section is at least as wide as the pants at the knee (per angle
+    around the leg axis), blending in from mid-thigh. Radial push only (z kept), so the cut hem stays level.
+    'straight' = knee width to the hem. Computed per morph state from that state's joints, so it follows the body."""
+    out = list(G); moved = set()
+    for s in ("l", "r"):
+        hip, knee, ank = J[f"{s}-upper-leg"], J[f"{s}-knee"], J[f"{s}-ankle"]
+        right_side = knee.x > 0
+        top = knee.z + 0.5 * (hip.z - knee.z)  # blend starts at mid-thigh
+        def axis(z):
+            if z >= knee.z: return knee.lerp(hip, min(1.0, (z - knee.z) / (hip.z - knee.z)))
+            return knee.lerp(ank, min(1.2, (knee.z - z) / (knee.z - ank.z)))
+        def polar(p):
+            c = axis(p.z); r = Vector((p.x - c.x, p.y - c.y, 0.0))
+            return c, r, (math.atan2(r.y, r.x) + math.pi) / (2 * math.pi) * bins
+        idx = [i for i, p in enumerate(G) if (p.x > 0) == right_side and p.z < top]
+        ring = [0.0] * bins
+        for i in idx:
+            if abs(G[i].z - knee.z) < 0.04:
+                _c, r, a = polar(G[i]); b = int(a) % bins; ring[b] = max(ring[b], r.length)
+        for _ in range(bins):  # fill empty bins from neighbours
+            ring = [x if x else max(ring[(b - 1) % bins], ring[(b + 1) % bins]) for b, x in enumerate(ring)]
+        for i in idx:
+            p = G[i]; c, r, a = polar(p)
+            b0 = int(math.floor(a)) % bins; f = a - math.floor(a)
+            want = ring[b0] * (1 - f) + ring[(b0 + 1) % bins] * f + ease
+            w = 1.0 if p.z <= knee.z else max(0.0, 1 - (p.z - knee.z) / (top - knee.z))
+            w = w * w * (3 - 2 * w)
+            L = r.length
+            need = L + max(0.0, want - L) * w
+            if need > L and L > 1e-6: out[i] = Vector((c.x, c.y, p.z)) + r.normalized() * need
+            if w > 0: moved.add(i)
+    return out, moved
 
 def vertex_normals(polys, P):
     me = bpy.data.meshes.new("_normals"); me.from_pydata(P, [], polys)
@@ -385,6 +438,12 @@ def main():
                     if da is not None or db is not None:  # over the lower layer, incl. its cut edge
                         lo[i] = max(lo[i], max(x for x in (da, db) if x is not None) + gap)
             G[k], dist = shell(P[k], faces, cfg["offset"], cfg["smooth"], N[k], lo, cfg["bridge"])
+            if cfg.get("fit"):  # fit → smooth out the radial push's ripples → fit again so smoothing can't narrow it
+                fitted, moved = fit_legs(G[k], J[k], cfg["fit"])
+                G[k] = fit_legs(smooth_points(fitted, faces, 8, moved), J[k], cfg["fit"])[0]
+                for i in moved:  # smoothing pulled the convex knee front back into the skin (spike v6) → re-clamp
+                    d = (G[k][i] - P[k][i]).dot(N[k][i])
+                    if d < cfg["min_skin"]: G[k][i] = G[k][i] + N[k][i] * (cfg["min_skin"] - d)
             # distance per body vertex for layers worn over this one; cut-edge points count for both edge ends
             # (spike v5: the pants waistband is all cut points, so the tee above it got no clearance and the band
             # poked through at the hips by up to 4 mm)

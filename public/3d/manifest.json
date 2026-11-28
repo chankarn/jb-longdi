@@ -78,12 +78,40 @@
         "weight_up": -0.00058
       }
     },
+    "tank": {
+      "file": "garments/tank.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 1538,
+      "bytes": 116024
+    },
     "tee-crew": {
       "file": "garments/tee-crew.glb",
       "slot": "top",
       "kind": "shape",
       "vertices": 1929,
       "bytes": 151168
+    },
+    "tee-longsleeve": {
+      "file": "garments/tee-longsleeve.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 2575,
+      "bytes": 211444
+    },
+    "tee-scoop": {
+      "file": "garments/tee-scoop.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 1832,
+      "bytes": 143932
+    },
+    "tee-vneck": {
+      "file": "garments/tee-vneck.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 1880,
+      "bytes": 147836
     }
   },
   "shoeTextures": {
@@ -102,5 +130,5 @@
     "bytes": 1320444
   },
   "version": 1,
-  "generatedBy": "scripts/blender/build.py@8010348"
+  "generatedBy": "scripts/blender/build.py@f51df8c"
 }

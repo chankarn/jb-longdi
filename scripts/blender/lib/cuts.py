@@ -86,8 +86,64 @@ def _sleeves(J, at):
     return out
 
 
+class VNeck:
+    """Neck hole = crew NeckHole ∪ a front wedge whose half-width grows linearly from 0 at the apex to `half_width` at
+    the neck joint. sd > 0 = removed; max() of continuous distances keeps the contour smooth."""
+    side = None
+    def __init__(self, name, neck, J, apex_drop=0.11, half_width=0.09):
+        self.name, self.neck = name, neck
+        self.nk = J["neck"]; self.apex = self.nk.z - apex_drop; self.hw = half_width
+    def sd(self, p):
+        h = (p.z - self.apex) / (self.nk.z - self.apex)
+        wedge = min(p.z - self.apex, self.hw * h - abs(p.x - self.nk.x), (self.nk.y - 0.02) - p.y)  # front only (−y)
+        return max(self.neck.sd(p), wedge)
+
+
 def tee_crew_cuts(J):
     return [_hem(J), _crew_neck(J), _head(J), *_sleeves(J, 0.45)]
+
+
+def tee_vneck_cuts(J):
+    return [_hem(J), VNeck("neck", _crew_neck(J), J), _head(J), *_sleeves(J, 0.45)]
+
+
+def tee_scoop_cuts(J):
+    nk = J["neck"]  # wider, 3 cm lower, ry 0.12 reaches over the trapezius slope (ry 0.10 left a flap at the back)
+    scoop = NeckHole("neck", nk.x, nk.y - 0.035, 0.13, 0.12, Vector((nk.x, nk.y, nk.z - 0.03)), _n(0, -0.5, 1))
+    return [_hem(J), scoop, _head(J), *_sleeves(J, 0.45)]
+
+
+def tee_longsleeve_cuts(J):
+    cuts = [_hem(J), _crew_neck(J), _head(J)]
+    for s in ("l", "r"):
+        el, hd = J[f"{s}-elbow"], J[f"{s}-hand"]
+        axis = (hd - el).normalized()
+        cuts.append(Plane(f"sleeve-{s}", hd - axis * 0.02, axis, s))  # cuff 2 cm above the wrist joint
+    return cuts
+
+
+class ArmHole:
+    """Removes everything within r of the shoulder→hand axis (z scaled by kz < 1 so it reaches deeper down the side).
+    Leaves a strap over the shoulder between it and the neck hole. sd > 0 = removed."""
+    side = None
+    def __init__(self, name, a, b, r=0.075, kz=0.75): self.name, self.a, self.b, self.r, self.kz = name, a, b, r, kz
+    def sd(self, p):
+        ab = self.b - self.a
+        t = max(0.0, min(1.0, (p - self.a).dot(ab) / ab.length_squared))
+        d = p - (self.a + ab * t)
+        return self.r - Vector((d.x, d.y, d.z * self.kz)).length
+
+
+def _past_fingers(J, s):
+    """Point 20 cm beyond the wrist along the forearm, so the arm hole also removes the fingers."""
+    el, hd = J[f"{s}-elbow"], J[f"{s}-hand"]
+    return hd + (hd - el).normalized() * 0.2
+
+
+def tank_cuts(J):
+    nk = J["neck"]  # narrow-ish neck + armholes → ~2.5 cm straps over the shoulders
+    neck = NeckHole("neck", nk.x, nk.y - 0.035, 0.075, 0.12, Vector((nk.x, nk.y, nk.z - 0.03)), _n(0, -0.5, 1))
+    return [_hem(J), neck, _head(J), *(ArmHole(f"arm-{s}", J[f"{s}-shoulder"], _past_fingers(J, s)) for s in ("l", "r"))]
 
 
 def pants_cuts(J):
@@ -110,6 +166,10 @@ SHAPES = {
     "pants-skinny": dict(_PANTS),
     "pants-straight": dict(_PANTS, fit="straight"),
     "tee-crew": dict(_TOP, cuts=tee_crew_cuts),
+    "tee-vneck": dict(_TOP, cuts=tee_vneck_cuts),
+    "tee-scoop": dict(_TOP, cuts=tee_scoop_cuts),
+    "tee-longsleeve": dict(_TOP, cuts=tee_longsleeve_cuts),
+    "tank": dict(_TOP, cuts=tank_cuts),
 }
 
 

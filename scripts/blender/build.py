@@ -18,7 +18,7 @@ ARGS = parse_args(globals().get("ARGV") or (sys.argv[sys.argv.index("--") + 1:] 
 sys.path.insert(0, os.path.join(ARGS["repo"], "scripts", "blender"))
 import lib.common, lib.cuts, lib.shell, lib.shoes, lib.body, lib.export  # noqa: E402
 for m in (lib.common, lib.cuts, lib.shell, lib.shoes, lib.body, lib.export): importlib.reload(m)  # MCP re-runs
-from lib.common import H, STATES, PROXIES, SKIN, scene, coords, joints, arm_side, dominant_bones, vertex_normals, submesh, garment_object, mpfb_data  # noqa: E402
+from lib.common import H, STATES, EXTRAP, extrapolate, PROXIES, SKIN, scene, coords, joints, arm_side, dominant_bones, vertex_normals, submesh, garment_object, mpfb_data  # noqa: E402
 from lib.cuts import SHAPES, contour_cut, deps  # noqa: E402
 from lib.shell import shell, fit_legs, smooth_points, clearance, layer_distances  # noqa: E402
 from lib import shoes as SH, body as B, export as X  # noqa: E402
@@ -66,18 +66,24 @@ def main(args):
         spos = {k: coords(v[1]["shoe:" + key]) for k, v in st.items()}
         o = submesh(key, src, [p.index for p in src.data.polygons], spos)
         socks = SH.split_parts(o, key, cfg, ankle_z)
-        for k in st: sock_pts.setdefault(k, []).extend(spos[k][v] for v in socks)
+        for k in st: sock_pts.setdefault(k, []).extend(extrapolate(spos, k)[v] for v in socks)
         if key in wanted:
             f = f"shoes/{key}.glb"
             manifest["shapes"][key] = {"file": f, "slot": "shoes", "kind": "shape", "vertices": len(o.data.vertices),
-                                       "bytes": X.export_glb([o], os.path.join(out, f)), "hidesFeet": True, "soleHex": cfg["sole_hex"]}
+                                       "bytes": X.export_glb([o], os.path.join(out, f)), "hidesFeet": True, "soleHex": cfg["sole_hex"],
+                                       "lift": SH.floor_lift(o, spos, manifest["morphs"])}
             manifest["shoeTextures"][key] = SH.texture_paths(cfg)
 
     rig = H.add_builtin_rig(base_body, "default", import_weights=True)  # bone weights only, to cut arm regions
     bones = dominant_bones(base_body)
     if rig: rig.hide_viewport = rig.hide_render = True
     polys = [list(p.vertices) for p in base_body.data.polygons]
-    BN = {k: vertex_normals(polys, pos[k]) for k in st}
+    # garments are fitted against the skin at the strongest influence the app uses (EXTRAP: weight_up 2), then the
+    # morph is scaled back — the app's weight_up 2 is then exactly the checked shape (crotch poked 27 mm at ×2 when
+    # the ×1 shell was extrapolated)
+    GP = {k: extrapolate(pos, k) for k in st}
+    GJ = {k: joints(base_body, GP[k]) for k in st}
+    BN = {k: vertex_normals(polys, GP[k]) for k in st}
     bx = {v: arm_side(bones.get(v)) for v in in_body}
     layer_dist = {}
     for key in build:
@@ -91,7 +97,7 @@ def main(args):
         s = {v: max([c.sd(pos["base"][v]) for c in cuts0 if applies(c, v, pos["base"][v])] or [-1.0]) for v in cand}
         points, faces = contour_cut(polys, cand, s)
         # same (edge, t) on every state → identical topology; the cut edge follows the body as it morphs
-        P = {k: [pos[k][a].lerp(pos[k][b], t) for a, b, t in points] for k in st}
+        P = {k: [GP[k][a].lerp(GP[k][b], t) for a, b, t in points] for k in st}
         N = {k: [BN[k][a].lerp(BN[k][b], t).normalized() for a, b, t in points] for k in st}
         G = {}
         for k in st:
@@ -100,14 +106,14 @@ def main(args):
                            sock_pts.get(k) if cfg.get("over_socks") else None, P[k], N[k])
             G[k], dist = shell(P[k], faces, cfg["offset"], cfg["smooth"], N[k], lo, cfg["bridge"])
             if cfg.get("fit"):  # fit → smooth the radial push's ripples → fit again so smoothing can't narrow it
-                fitted, moved = fit_legs(G[k], J[k], cfg["fit"])
-                G[k] = fit_legs(smooth_points(fitted, faces, 8, moved), J[k], cfg["fit"])[0]
+                fitted, moved = fit_legs(G[k], GJ[k], cfg["fit"])
+                G[k] = fit_legs(smooth_points(fitted, faces, 8, moved), GJ[k], cfg["fit"])[0]
                 for i in moved:  # smoothing pulled the convex knee front into the skin (spike v6) → re-clamp
                     d = (G[k][i] - P[k][i]).dot(N[k][i])
                     if d < cfg["min_skin"]: G[k][i] = G[k][i] + N[k][i] * (cfg["min_skin"] - d)
             layer_dist.setdefault(key, {})[k] = layer_distances(points, dist)
         if key in wanted:
-            ob = garment_object(key, faces, G)
+            ob = garment_object(key, faces, {k: [b + (g - b) / EXTRAP.get(k, 1.0) for b, g in zip(G["base"], G[k])] for k in G})
             X.world_uv(ob)
             f = f"garments/{key}.glb"
             manifest["shapes"][key] = {"file": f, "slot": cfg["slot"], "kind": "shape", "vertices": len(ob.data.vertices),

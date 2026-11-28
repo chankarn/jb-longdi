@@ -46,6 +46,19 @@ def split_parts(o, key, cfg, ankle_z):
     return [v for v in range(len(comp)) if comp[v] in sock_ids]
 
 
+def floor_lift(o, spos, morphs):
+    """MakeHuman soles reach below the body's floor (z = 0) by up to 2 cm: the app raises the whole avatar while the
+    shoe is worn. Returns {base: lift, <morph>: lift(morph) − lift(base)} (m), applied linearly with the morph
+    influences (US-49 AC3; checked by check.py at every mix)."""
+    sole = next(i for i, m in enumerate(o.data.materials) if m.name.endswith("_sole"))
+    vs = {v for p in o.data.polygons if p.material_index == sole for v in p.vertices}
+    # +0.7 mm margin: the linear blend of per-morph lifts is off by up to 2.4 mm at mixed sizes (derby, heavy+short)
+    base = -min(spos["base"][v].z for v in vs) + 0.0007
+    out = {"base": round(base, 5)}
+    for k in morphs: out[k] = round(-min(spos[k][v].z for v in vs) + 0.0007 - base, 5)
+    return out
+
+
 def texture_paths(cfg):
     """Upper textures relative to MPFB's user data folder (no machine paths in the repo)."""
     rel = f"clothes/{cfg['src']}/{cfg['src']}"

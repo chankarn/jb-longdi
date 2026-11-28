@@ -151,3 +151,14 @@ def hull_perimeter(pts2d):
         upper.append(p)
     hull = lower[:-1] + upper[:-1]
     return sum(math.dist(hull[i], hull[(i + 1) % len(hull)]) for i in range(len(hull)))
+
+
+# Strongest influence the app applies per morph (src/features/avatar3d/morph.ts WEIGHT_UP_MAX = 2).
+EXTRAP = {"weight_up": 2.0}
+
+
+def extrapolate(pos, k):
+    """Positions of state k pushed to its EXTRAP influence: base + f·(k − base)."""
+    f = EXTRAP.get(k, 1.0)
+    if f == 1.0: return pos[k]
+    return [b + (p - b) * f for b, p in zip(pos["base"], pos[k])]

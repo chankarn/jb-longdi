@@ -16,6 +16,8 @@ export type Garment3D =
 const SHOE_ROUGHNESS: Record<string, number> = { leather: 0.42, suede: 0.95, canvas: 0.85, mesh: 0.8, fabric: 0.85 };
 
 const BODY = '/3d/body.glb';
+/** Spike viewer only (removed in chunk 4 task 10): height table copied from public/3d/manifest.json. */
+const HEIGHTS: [number, number][] = [[-1, 127.3], [-0.5, 145.08], [0, 162.87], [0.5, 197.95], [1, 233.04]];
 
 function applyMorphs(root: THREE.Object3D, m: Morphs) {
   root.traverse((o) => {
@@ -103,7 +105,7 @@ function ClothMesh({ g, morphs }: { g: Garment3D; morphs: Morphs }) {
 }
 
 export default function Avatar3D({ heightCm, weightKg, garments }: { heightCm: number; weightKg: number; garments: Garment3D[] }) {
-  const morphs = React.useMemo(() => morphInfluences(heightCm, weightKg), [heightCm, weightKg]);
+  const morphs = React.useMemo(() => morphInfluences(heightCm, weightKg, HEIGHTS), [heightCm, weightKg]);
   return (
     <Canvas shadows dpr={[1, 2]} camera={{ position: [1.1, 1.25, 3.6], fov: 32 }} gl={{ antialias: true }}>
       <hemisphereLight args={[0xfff4e8, 0x6b5a4a, 1.1]} />

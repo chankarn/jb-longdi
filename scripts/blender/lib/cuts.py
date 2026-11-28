@@ -151,6 +151,12 @@ def pants_cuts(J):
             Plane("ankle", Vector((0, 0, (J["l-ankle"].z + J["r-ankle"].z) / 2 + 0.03)), _n(0, 0, -1))]
 
 
+def boxers_cuts(J):
+    """Base layer of the avatar (US-38 AC6): waistband 5 cm above the pelvis joint, legs end at 60 % up the thigh."""
+    thigh = sum(J[f"{s}-knee"].z + 0.6 * (J[f"{s}-upper-leg"].z - J[f"{s}-knee"].z) for s in ("l", "r")) / 2
+    return [Plane("waist", Vector((0, 0, J["pelvis"].z + 0.05)), _n(0, 0, 1)), Plane("legs", Vector((0, 0, thigh)), _n(0, 0, -1))]
+
+
 # ---------- registry ----------
 # method: shell = cut from the body surface (garments) · mhclo = MakeHuman asset refit by MPFB (shoes)
 # Order matters: shoes first (pants keep clear of their sock tube), then inner → outer layers.
@@ -162,7 +168,11 @@ _TOP = dict(slot="top", kind="shape", method="shell", offset=0.012, smooth=20, n
             over=("pants-skinny", 0.010), bridge=0.04)  # fitted over the skinny pants: all fits share the waist/hip
 SHAPES = {
     "shoe-canvas-low": dict(slot="shoes", kind="shape", method="mhclo", src="shoes05", sole_h=0.022, sole_hex="#F2F0EA"),
+    "shoe-court": dict(slot="shoes", kind="shape", method="mhclo", src="shoes02", sole_h=0.02, sole_hex="#EDEAE4"),
     "shoe-derby": dict(slot="shoes", kind="shape", method="mhclo", src="shoes01", sole_h=0.012, sole_hex="#2B2420"),
+    # always worn under everything; the app hides it while a bottom is worn
+    "boxers": dict(slot="base", kind="shape", method="shell", cuts=boxers_cuts, offset=0.006, smooth=12, no_arms=True,
+                   min_skin=0.006, over=None, bridge=0.04),
     "pants-skinny": dict(_PANTS),
     "pants-slim": dict(_PANTS, fit="slim"),
     "pants-straight": dict(_PANTS, fit="straight"),

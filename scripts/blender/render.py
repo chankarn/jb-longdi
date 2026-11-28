@@ -97,6 +97,7 @@ def render_sheet(key, man):
         spec = man["shapes"]["pants-straight"]
     else:
         worn = [key] + (["pants-straight"] if spec["slot"] == "top" and "pants-straight" in man["shapes"] else [])
+        if spec["slot"] in ("shoes",) and "boxers" in man["shapes"]: worn.append("boxers")
         for i, k in enumerate(worn): grey(load(man["shapes"][k]["file"]), 0.30 if i == 0 else 0.62)  # the shape darker than its companion
     for o in bpy.context.scene.objects:
         if o.name.split(".")[0] == "feet" and spec["slot"] == "shoes": o.hide_render = True

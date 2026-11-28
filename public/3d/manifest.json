@@ -32,6 +32,13 @@
     "down": 0.9974
   },
   "shapes": {
+    "boxers": {
+      "file": "garments/boxers.glb",
+      "slot": "base",
+      "kind": "shape",
+      "vertices": 600,
+      "bytes": 55176
+    },
     "detail-chino": {
       "slot": "bottom",
       "kind": "detail",
@@ -120,6 +127,22 @@
         "weight_up": -0.00092
       }
     },
+    "shoe-court": {
+      "file": "shoes/shoe-court.glb",
+      "slot": "shoes",
+      "kind": "shape",
+      "vertices": 1594,
+      "bytes": 135956,
+      "hidesFeet": true,
+      "soleHex": "#EDEAE4",
+      "lift": {
+        "base": 0.01633,
+        "height_down": -0.00169,
+        "height_up": 0.00748,
+        "weight_down": -0.001,
+        "weight_up": -0.00092
+      }
+    },
     "shoe-derby": {
       "file": "shoes/shoe-derby.glb",
       "slot": "shoes",
@@ -177,6 +200,10 @@
       "diffuse": "clothes/shoes05/shoes05_diffuse.png",
       "normal": null
     },
+    "shoe-court": {
+      "diffuse": "clothes/shoes02/shoes02_diffuse.png",
+      "normal": null
+    },
     "shoe-derby": {
       "diffuse": "clothes/shoes01/shoes01_diffuse.png",
       "normal": "clothes/shoes01/shoes01_normal.png"
@@ -197,5 +224,5 @@
     "crotch": 0.7638
   },
   "version": 1,
-  "generatedBy": "scripts/blender/build.py@9c59913"
+  "generatedBy": "scripts/blender/build.py@79000e8"
 }

@@ -33,7 +33,7 @@ export function Lab3DScreen({ profile, catalog }: { profile: { heightCm: number;
   const [bottom, setBottom] = React.useState<Slot>({ on: true, colorId: pick('navy'), material: 'denim' });
   const [fit, setFit] = React.useState<(typeof PANTS_FITS)[number]['key']>('straight');
   const [shoes, setShoes] = React.useState<Slot>({ on: true, colorId: pick('white'), material: 'canvas' });
-  const [shoeKey, setShoeKey] = React.useState<(typeof SHOES)[number]['key']>('sneaker');
+  const [shoeKey, setShoeKey] = React.useState<(typeof SHOES)[number]['key']>('shoe-canvas-low');
   const shoe = SHOES.find((s) => s.key === shoeKey)!;
   const hex = (id: number) => catalog.colors.find((c) => c.id === id)?.hex ?? '#888888';
   const mats = (cat: string) => catalog.materials.filter((m) => m.categoryKeys.includes(cat));

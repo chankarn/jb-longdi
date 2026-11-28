@@ -107,7 +107,7 @@ def main():
         objs = load(s["file"])
         shapes[k] = (s["slot"], objs[0])
     by_slot = lambda slot: {k: o for k, (sl, o) in shapes.items() if sl == slot}
-    bottoms, tops, shoes = by_slot("bottom"), by_slot("top"), by_slot("shoes")
+    bottoms, tops, shoes, base = by_slot("bottom"), by_slot("top"), by_slot("shoes"), by_slot("base")
 
     rows, fails = {}, []
     def rec(pair, mix, res):
@@ -122,6 +122,11 @@ def main():
                 v, p, _, _ = evaluated(o); F += [[i + len(V) for i in f] for f in p]; V += v
             return BVHTree.FromPolygons(V, F)
         for k, o in bottoms.items(): rec(f"skin → {k}", mix_name, pokes(body, o, scene_tree=tree_of(body, o)))
+        for bk, b in base.items():  # boxers: on the skin, under every top (hidden while a bottom is worn)
+            rec(f"skin → {bk}", mix_name, pokes(body, b, scene_tree=tree_of(body, b)))
+            for tk, t in tops.items():
+                hem = min(v.z for v in evaluated(t)[0])
+                rec(f"{bk} → {tk}", mix_name, pokes(b, t, (hem + 0.01, 10.0), tree_of(body, b, t)))
         for k, o in tops.items(): rec(f"skin → {k}", mix_name, pokes(body, o, scene_tree=tree_of(body, o)))
         for tk, t in tops.items():
             hem = min(v.z for v in evaluated(t)[0])

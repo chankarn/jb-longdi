@@ -21,7 +21,10 @@
     "backup": "tsx scripts/backup.ts",
     "restore": "tsx scripts/restore.ts",
     "materials:fetch": "tsx scripts/fetch-materials.ts",
-    "materials:build": "tsx scripts/build-material-textures.ts"
+    "materials:build": "tsx scripts/build-material-textures.ts",
+    "3d:build": "node scripts/run-blender.mjs scripts/blender/build.py -- --out public/3d",
+    "3d:check": "node scripts/run-blender.mjs scripts/blender/check.py",
+    "3d:render": "node scripts/run-blender.mjs scripts/blender/render.py"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

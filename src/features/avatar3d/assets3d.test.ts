@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { ASSET_3D } from '@/db/seed-data';
 
 const DIR = path.resolve('public/3d');
 const MORPHS = ['height_up', 'height_down', 'weight_up', 'weight_down'];
@@ -76,6 +77,16 @@ describe('generated 3D assets', () => {
       const { json } = readGlbJson(path.join(DIR, f));
       for (const mesh of json.meshes ?? []) for (const p of mesh.primitives) expect(p.attributes.TEXCOORD_1, k).toBeDefined();
     }
+  });
+
+  test('US-37 AC4: every ASSET_3D value exists in manifest', () => {
+    const m = readManifest();
+    for (const [k, v] of Object.entries(ASSET_3D)) expect(m.shapes[v], `${k} → ${v}`).toBeDefined();
+  });
+
+  test('US-46 AC1: chunk 4 styles all have ASSET_3D', () => {
+    const chunk4 = ['tshirt_crew', 'tshirt_vneck', 'tshirt_scoop', 'tshirt_longsleeve', 'tank', 'jeans', 'chino', 'canvas_low', 'court', 'derby', 'skinny', 'slim', 'straight', 'tapered'];
+    for (const k of chunk4) expect(ASSET_3D[k], k).toBeTruthy();
   });
 
   test('NFR: file sizes', () => {

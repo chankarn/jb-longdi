@@ -2,7 +2,7 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import * as s from './schema';
-import { CATEGORIES, COLORS, DEFAULT_PROFILE, FITS, MATERIALS, PATTERNS, STYLE_GROUPS, styleAsset } from './seed-data';
+import { ASSET_3D, CATEGORIES, COLORS, DEFAULT_PROFILE, FITS, MATERIALS, PATTERNS, STYLE_GROUPS, styleAsset } from './seed-data';
 
 type AnyDb = PostgresJsDatabase<typeof s>;
 
@@ -19,14 +19,14 @@ export async function seedCatalog(db: AnyDb) {
       for (const st of g.styles) {
         const row = {
           categoryId: catId.get(g.category)!, key: st.key, nameTh: st.nameTh, nameEn: st.nameEn, groupTh: g.groupTh, groupEn: g.groupEn,
-          isShorts: st.isShorts ?? false, formality: st.formality, asset2d: styleAsset(g.category, st.key), sort: sort++,
+          isShorts: st.isShorts ?? false, formality: st.formality, asset2d: styleAsset(g.category, st.key), asset3d: ASSET_3D[st.key] ?? null, sort: sort++,
         };
         // formality default may change in seed-data; owner overrides live in style_prefs and are untouched
         await tx.insert(s.styles).values(row).onConflictDoUpdate({ target: s.styles.key, set: { ...row } });
       }
     }
     for (const [i, f] of FITS.entries()) {
-      const row = { key: f.key, nameTh: f.nameTh, nameEn: f.nameEn, asset2d: `bottom/fits/${f.key}.svg`, sort: i };
+      const row = { key: f.key, nameTh: f.nameTh, nameEn: f.nameEn, asset2d: `bottom/fits/${f.key}.svg`, asset3d: ASSET_3D[f.key] ?? null, sort: i };
       await tx.insert(s.fits).values(row).onConflictDoUpdate({ target: s.fits.key, set: row });
     }
     for (const [i, p] of PATTERNS.entries()) {

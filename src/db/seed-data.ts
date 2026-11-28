@@ -147,3 +147,15 @@ export const COLORS = [
 ] as const;
 
 export const DEFAULT_PROFILE = { displayName: 'เจ้าของ', heightCm: 175, weightKg: 70 } as const;
+
+/** 3D shape per style / fit key → a key in public/3d/manifest.json (US-37). Only shapes that pass
+ *  `npm run 3d:check` are listed (US-36 AC4); styles not listed fall back to the 2D avatar. */
+export const ASSET_3D: Record<string, string> = {
+  // tops
+  tshirt_crew: 'tee-crew', tshirt_vneck: 'tee-vneck', tshirt_scoop: 'tee-scoop', tshirt_longsleeve: 'tee-longsleeve', tank: 'tank',
+  // long pants: style = detail map, fit = leg shape
+  jeans: 'detail-jeans', chino: 'detail-chino',
+  skinny: 'pants-skinny', slim: 'pants-slim', straight: 'pants-straight', tapered: 'pants-tapered',
+  // shoes
+  canvas_low: 'shoe-canvas-low', court: 'shoe-court', derby: 'shoe-derby',
+};

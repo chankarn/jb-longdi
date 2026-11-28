@@ -80,3 +80,8 @@
 - [sa] ไฟล์นอก `features/avatar3d/stage/` ห้าม import three (มี test) · Canvas `frameloop="demand"` · ส่วนสูงจริงวัดที่ 5 ค่า macro ลง manifest แล้ว morph map แบบ piecewise
 - [sa] ลบหน้า `/lab/3d` และ `spike_build.py` ในก้อน 4 เมื่อ build.py สร้างผลเท่า spike
 - [ba] amend A4 (US-44 AC2: สีรองที่ขาด = shade(primary, -0.25) ทั้ง 3D และ 2D) — ผู้ใช้อนุมัติ 2026-11-29 พร้อม blueprint
+- [design] following Look & feel: Phase 2 ใช้ Terracotta Home + token เดิมทั้งหมด ไม่มี token ใหม่ · `docs/phase2/UXUI_DESIGN.md`
+- [design] 3D ไม่มีเส้นขอบเสื้อผ้า (PRD ห้าม outline) แยกเสื้อจากเวทีด้วย rim light + contact shadow + วงรีเวทีที่สว่างกว่าพื้นในโหมดมืด — ตรวจด้วย screenshot เสื้อดำ/ขาว — alternatives: outline shader, เส้นขอบแบบ inverted hull
+- [design] โหลด 3D ครั้งแรกแสดงเวที + Loading + % (ไม่โชว์ 2D ก่อน) — why: กันภาพกระพริบสลับ 2D→3D — alternatives: โชว์ 2D ระหว่างโหลด
+- [design][DEVIATION] คอมโพเนนต์ใหม่ที่ kit ไม่มี: AvatarView, AvatarStage3D, SceneControls, Missing3DBar, Outfit3DDialog (ประกอบจาก Button/InfoNote/Dialog/SegmentedControl ของ kit)
+- [design] Dialog "ดู 3D" < 640 px ใช้เต็มจอ หรือ Drawer 90vh ถ้า Dialog ของ kit ไม่มีขนาดเต็มจอ (ตัดสินตอน /dev)

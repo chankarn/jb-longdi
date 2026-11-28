@@ -10,7 +10,12 @@ export interface ManifestShape {
   maps?: Record<string, { tone: string; normal: string }>;
 }
 export interface Manifest3D {
-  version: 1; generatedBy: string; morphs: MorphName[]; heights: [number, number][];
+  version: 1; generatedBy: string; morphs: MorphName[];
+  /** [s, cm]: s = height_up − height_down influence (−1…1), cm measured on the blended mesh */
+  heights: [number, number][];
+  /** waist girth ratio vs base at weight_up = 1 and weight_down = 1 (pattern scale compensation) */
+  girth: { up: number; down: number };
+  shoeTextures?: Record<string, { diffuse: string; normal: string | null }>;
   body: { file: string; vertices: number; bytes: number };
   shapes: Record<string, ManifestShape>;
 }
@@ -31,9 +36,9 @@ export interface Scene3DPlan {
 export type AvatarMode = '2d' | '3d';
 
 // ---------- Server query (changed) ----------
-/** getCatalog() from Phase 1 now also returns asset3d on styles and fits.
+/** getCatalog() from Phase 1 now also returns asset3d on styles and fits; this picks the 3D view of it.
  *  @stories US-37 */
-export declare function getCatalog3D(): Promise<Catalog3D>;
+export declare function toCatalog3D(catalog: unknown): Catalog3D;
 
 // ---------- Pure modules (src/features/avatar3d/*) ----------
 /** zod-validated parse; rejects absolute or parent paths.
@@ -65,7 +70,8 @@ export declare function shade(hex: string, amount: number): string;
  *  @stories US-44 */
 export declare function patternUniforms(
   layer: Pick<Layer3D, 'pattern' | 'primary' | 'secondary'>, morphs: Morphs,
-): { uPattern: 0 | 1 | 2 | 3; uC1: [number, number, number]; uC2: [number, number, number]; uPeriod: number; uScale: [number, number] };
+  scale: { girth: { up: number; down: number }; heightFactor: number },
+):{ uPattern: 0 | 1 | 2 | 3; uC1: [number, number, number]; uC2: [number, number, number]; uPeriod: number; uScale: [number, number] };
 /** Stored value + WebGL2 support → starting mode.
  *  @stories US-39 */
 export declare function initialMode(stored: string | null, webgl2: boolean): { mode: AvatarMode; canUse3D: boolean };
@@ -85,13 +91,13 @@ export declare function stepAzimuth(currentRad: number, dir: -1 | 1): number;
 /** Loaded only via next/dynamic({ ssr: false }); the only place that imports three / R3F.
  *  @stories US-38, US-41, US-42, US-43, US-44, US-45, US-51 */
 export declare function AvatarStage3D(props: {
-  plan: Scene3DPlan; heightCm: number; weightKg: number;
-  onFail: (slot: Slot | 'body') => void; onSlow: () => void; label: string;
+  plan: Scene3DPlan; manifest: Manifest3D; heightCm: number; weightKg: number;
+  onFail: (slot: Slot | 'body') => void; onSlow: () => void; label: string; probeFps: boolean;
 }): unknown;
 /** 2D/3D switch + fallback bar; used by the dress-up page and the outfit dialog.
  *  @stories US-39, US-40 */
 export declare function AvatarView(props: {
-  outfit: Outfit; heightCm: number; weightKg: number; view: { mode: 'all' | 'solo'; soloSlot?: Slot };
+  outfit: Outfit; catalog: Catalog3D; heightCm: number; weightKg: number; view: { mode: 'all' | 'solo'; soloSlot?: Slot }; force3D?: boolean;
 }): unknown;
 /** "ดู 3D" dialog on the outfits page; releases the WebGL context on close.
  *  @stories US-50 */

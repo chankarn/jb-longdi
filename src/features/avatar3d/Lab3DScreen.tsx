@@ -19,6 +19,11 @@ const PANTS_FITS = [
   { key: 'skinny', label: 'สกินนี่', model: '/3d/garments/pants.glb' },
   { key: 'straight', label: 'ขาตรง', model: '/3d/garments/pants_straight.glb' },
 ] as const;
+/** Spike: two MakeHuman shoes exported by spike_build.py (sole colour from public/3d/spike-meta.json). */
+const SHOES = [
+  { key: 'sneaker', label: 'ผ้าใบ', soleHex: '#F2F0EA', normal: false },
+  { key: 'derby', label: 'หนังผูกเชือก', soleHex: '#2B2420', normal: true },
+] as const;
 
 export function Lab3DScreen({ profile, catalog }: { profile: { heightCm: number; weightKg: number }; catalog: Pick<Catalog, 'colors' | 'materials'> }) {
   const [h, setH] = React.useState(profile.heightCm);
@@ -27,12 +32,19 @@ export function Lab3DScreen({ profile, catalog }: { profile: { heightCm: number;
   const [top, setTop] = React.useState<Slot>({ on: true, colorId: pick('white'), material: 'fabric' });
   const [bottom, setBottom] = React.useState<Slot>({ on: true, colorId: pick('navy'), material: 'denim' });
   const [fit, setFit] = React.useState<(typeof PANTS_FITS)[number]['key']>('straight');
+  const [shoes, setShoes] = React.useState<Slot>({ on: true, colorId: pick('white'), material: 'canvas' });
+  const [shoeKey, setShoeKey] = React.useState<(typeof SHOES)[number]['key']>('sneaker');
+  const shoe = SHOES.find((s) => s.key === shoeKey)!;
   const hex = (id: number) => catalog.colors.find((c) => c.id === id)?.hex ?? '#888888';
   const mats = (cat: string) => catalog.materials.filter((m) => m.categoryKeys.includes(cat));
 
   const garments: Garment3D[] = [
     ...(top.on ? [{ slot: 'top' as const, model: '/3d/garments/tee.glb', hex: hex(top.colorId), material: top.material }] : []),
     ...(bottom.on ? [{ slot: 'bottom' as const, model: PANTS_FITS.find((f) => f.key === fit)!.model, hex: hex(bottom.colorId), material: bottom.material }] : []),
+    ...(shoes.on ? [{
+      slot: 'shoes' as const, model: `/3d/shoes/${shoe.key}.glb`, hex: hex(shoes.colorId), material: shoes.material,
+      tone: `/3d/shoes/${shoe.key}/tone.webp`, normal: shoe.normal ? `/3d/shoes/${shoe.key}/normal.webp` : undefined, soleHex: shoe.soleHex,
+    }] : []),
   ];
 
   const slotControls = (label: string, cat: string, s: Slot, set: (s: Slot) => void, extra?: React.ReactNode) => (
@@ -79,6 +91,13 @@ export function Lab3DScreen({ profile, catalog }: { profile: { heightCm: number;
             <Field label="ทรงขา">
               <Select value={fit} onChange={(e) => setFit(e.target.value as typeof fit)}>
                 {PANTS_FITS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+              </Select>
+            </Field>
+          ))}
+          {slotControls('รองเท้า', 'shoes', shoes, setShoes, (
+            <Field label="ทรงรองเท้า">
+              <Select value={shoeKey} onChange={(e) => setShoeKey(e.target.value as typeof shoeKey)}>
+                {SHOES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
               </Select>
             </Field>
           ))}

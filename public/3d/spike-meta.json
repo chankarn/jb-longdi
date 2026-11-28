@@ -29,10 +29,24 @@
     "weight_up": 1.6287
   },
   "files": {
-    "body": 1314096,
-    "pants": 126196,
-    "tee": 151208,
-    "pants_straight": 125612
+    "body": 1320508,
+    "shoe_sneaker": 135380,
+    "shoe_derby": 161856,
+    "pants": 126092,
+    "tee": 151232,
+    "pants_straight": 125804
+  },
+  "shoes": {
+    "sneaker": {
+      "sole_hex": "#F2F0EA",
+      "diffuse": "clothes/shoes05/shoes05_diffuse.png",
+      "normal": null
+    },
+    "derby": {
+      "sole_hex": "#2B2420",
+      "diffuse": "clothes/shoes01/shoes01_diffuse.png",
+      "normal": "clothes/shoes01/shoes01_normal.png"
+    }
   },
   "faces": {
     "pants": 1360,

@@ -81,3 +81,28 @@
 - `public/3d/garments/pants_straight.glb` (~125 KB) · `/lab/3d` มีตัวเลือก "ทรงขา" สกินนี่ / ขาตรง
 - `spike_check.py` กับ pants_straight: 0 จุดทะลุทั้ง 6 ขนาด
 - ทรงอื่น (slim, wide, bootcut ฯลฯ) = เปลี่ยน profile ความกว้างตามความสูงในฟังก์ชันเดียวกัน — ทำใน Phase 2
+
+## รอบ 6 — รองเท้า (2026-11-28)
+
+- ใช้รองเท้า CC0 จาก MakeHuman system assets: 6 ไฟล์ = 3 ทรงจริง (shoes01/04 = หนังผูกเชือก, shoes02/05/06 = ผ้าใบ, shoes03 = รองเท้าหนังสีดำ+ถุงเท้าดำ) · เลือก `sneaker` (shoes05) และ `derby` (shoes01)
+- MPFB refit รองเท้าให้ทุก morph state เหมือนตา/ผม → export `public/3d/shoes/<key>.glb` (135–162 KB) พร้อม morph ชุดเดียวกัน
+- แบ่ง material 3 ส่วน: `*_sock` = ชิ้น mesh แยกของท่อถุงเท้า · `*_sole` = หน้าตัดภายใน sole_h จากพื้นรองเท้าใต้จุดนั้น (รัศมี 2 ซม. → ตาม toe spring) · ที่เหลือ = `*_upper` (ย้อมสีจาก DB บน tone ของ texture รองเท้าเอง)
+- รองเท้า MakeHuman ไม่ได้ปั้นรอบเท้า (มี `delete_verts` ลบเท้า/ข้อเท้า) → `body.glb` แยก mesh `feet` ออก แอปซ่อนตอนใส่รองเท้า (ก่อนแยก: นิ้วเท้าทะลุ 3 ซม.)
+- ถุงเท้าทะลุกางเกงสกินนี่ 7 มม. → กางเกงทั้งสองทรงถือท่อถุงเท้าเป็นชั้นใน (ห่าง ≥ 4 มม.)
+- `spike_check.py`: 0 จุดทะลุทั้ง 6 ขนาด สำหรับ ผิว↔รองเท้า และ รองเท้า↔กางเกงทั้งสองทรง
+- `/lab/3d` มีช่องรองเท้า: ทรง (ผ้าใบ / หนังผูกเชือก) · สี · วัสดุ (วัสดุเปลี่ยนแค่ความด้าน/มัน)
+- เหลือ: ขอบพื้นรองเท้าหยักเล็กน้อยที่หัวรองเท้าหนัง · ทรงรองเท้าในแอปมีมากกว่า (high-top, chunky, loafer, boots …) → ปั้นเอง/MakeClothes ใน Phase 2
+
+## Skill Blender ที่ติดตั้ง (kevinbadi/blender-skills) — ช่วยอะไรได้
+
+สคริปต์ `.js` ของ skill คุยกับ add-on `blender-mcp` (ahujasid) ผ่าน socket 9876 แต่ Blender ที่เครื่องนี้ใช้ MCP add-on อีกตัว (port เปิดแต่ไม่ตอบ protocol นั้น) → **ใช้สคริปต์ตรงๆ ไม่ได้ ใช้ "ขั้นตอน" ของ skill ผ่าน Blender MCP ที่มีได้** · เครื่องนี้ไม่มี ffmpeg (skill ที่ทำวิดีโอต้องติดตั้งก่อน)
+
+| skill | ใช้กับลองดิได้ไหม |
+|---|---|
+| turntable / perfect-loop | **ได้ — ลองแล้ว:** ทำภาพ 8 มุมรอบหุ่น (rig: empty + track-to camera) · ใช้ทำ (1) ภาพหมุนแบบ 2D สำรองสำหรับมือถือที่เปิด 3D ไม่ไหว (2) ภาพปกลุคในหน้า "ลุค" โดยไม่ต้องโหลด 3D |
+| polyhaven-studio-setup / hdri-showcase | ได้ — แสง HDRI ให้ภาพเรนเดอร์/ภาพปกดูดีขึ้น (โหลด HDRI CC0 จาก Poly Haven ~5–25 MB) |
+| polyhaven-texture-apply / material-swap | ซ้ำกับที่มี (`materials:fetch`) · material-swap ใช้ทำภาพเทียบวัสดุ/สีของชิ้นเดียวได้ |
+| image-to-3d / multi-image-to-3d | น่าสนใจระยะยาว: ถ่ายรูปเสื้อผ้าจริง → โมเดล 3D · แต่ส่งรูปไป Meshy (เสียเงิน, ต้องมี API key) และโมเดลที่ได้ยังไม่ยืดตาม morph ของหุ่น |
+| threejs-export | ไม่จำเป็น — มี exporter + viewer ของเราเองแล้ว |
+| product-polish, crane-shot, slow-zoom, dolly-rotate, dynamic-full-loop | สำหรับวิดีโอโชว์สินค้า ไม่เกี่ยวกับตัวแอป |
+| blender-toolkit | พึ่ง plugin อีกตัว (dev-gom) ที่ไม่ได้ติดตั้ง |

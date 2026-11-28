@@ -25,5 +25,28 @@ async function main() {
     await sharp(path.join(dir, 'rough.jpg')).resize(SIZE, SIZE).grayscale().webp({ quality: 82 }).toFile(path.join(out, 'rough.webp'));
     console.log(`ok    ${key}`);
   }
+  await shoes();
+}
+
+/** Shoe uppers (spike): the MakeHuman shoe texture → grayscale tone (same centring as fabrics) + normal map, 1024 px,
+ *  written to public/3d/shoes/<key>/. Paths come from public/3d/spike-meta.json written by spike_build.py. */
+async function shoes() {
+  const metaPath = path.resolve('public/3d/spike-meta.json');
+  let meta: { shoes?: Record<string, { diffuse: string; normal: string | null }> };
+  try { meta = JSON.parse(await fs.readFile(metaPath, 'utf8')); } catch { console.log('skip  shoes (no spike-meta.json)'); return; }
+  // texture paths in the meta are relative to MPFB's user data folder (override with MPFB_DATA)
+  const mpfb = process.env.MPFB_DATA
+    ?? path.join(process.env.APPDATA ?? '', 'Blender Foundation', 'Blender', '5.2', 'extensions', '.user', 'blender_org', 'mpfb', 'data');
+  for (const [key, rel] of Object.entries(meta.shoes ?? {})) {
+    const s = { diffuse: path.join(mpfb, rel.diffuse), normal: rel.normal ? path.join(mpfb, rel.normal) : null };
+    try { await fs.access(s.diffuse); } catch { console.log(`skip  shoe ${key} (texture not found under ${mpfb}; set MPFB_DATA)`); continue; }
+    const out = path.resolve('public/3d/shoes', key);
+    await fs.mkdir(out, { recursive: true });
+    const gray = sharp(s.diffuse).resize(1024, 1024).grayscale();
+    const { channels } = await gray.clone().stats();
+    await gray.linear(0.8, 230 - channels[0].mean * 0.8).webp({ quality: 85 }).toFile(path.join(out, 'tone.webp'));
+    if (s.normal) await sharp(s.normal).resize(1024, 1024).webp({ quality: 90 }).toFile(path.join(out, 'normal.webp'));
+    console.log(`ok    shoe ${key}${s.normal ? '' : ' (no normal map)'}`);
+  }
 }
 main();

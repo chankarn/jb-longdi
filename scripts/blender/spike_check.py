@@ -15,6 +15,7 @@ MIXES = {
     "thin+short": {"weight_down": 1.0, "height_down": 1.0},
 }
 REACH, TOL = 0.06, 0.001
+SHOE_NAMES = ("sneaker", "derby")
 
 def mesh(name):
     return next(o for o in bpy.context.scene.objects if o.name.split(".")[0] == name and o.type == "MESH" and not o.hide_viewport)
@@ -47,6 +48,7 @@ def pokes(inner, outer, z_range=None):
     return bad, round(worst * 1000, 1)
 
 def main():
+    # "body" excludes the feet (separate "feet" mesh, hidden while shoes are worn)
     body, tee, pants = mesh("body"), mesh("tee"), mesh("pants")
     out = {}
     for name, mix in MIXES.items():
@@ -58,6 +60,16 @@ def main():
             "body→tee": pokes(body, tee),
             "pants→tee": pokes(pants, tee, (hem + 0.01, waist)),
         }
+        for shoe in SHOE_NAMES:
+            try: s = mesh(shoe)
+            except StopIteration: continue
+            out[name][f"body→{shoe}"] = pokes(body, s, (-1, 0.09))  # foot inside the shoe (sock tube excluded by z)
+            # the shoe/sock top inside the pants hem: shoe vertices must stay inside both leg fits
+            for pn in ("pants", "pants_straight"):
+                try: ps = mesh(pn)
+                except StopIteration: continue
+                pz = min(v.z for v in evaluated(ps)[0])
+                out[name][f"{shoe}→{pn}"] = pokes(s, ps, (pz + 0.005, 1.0))
     set_mix({})
     return out
 

@@ -16,6 +16,12 @@ from bl_ext.blender_org.mpfb.services import HumanService as H, TargetService as
 STATES = {"base": (0.5, 0.5), "height_down": (0.0, 0.5), "height_up": (1.0, 0.5), "weight_down": (0.5, 0.0), "weight_up": (0.5, 1.0)}
 PROXIES = [("Eyes", "eyes/low-poly/low-poly.mhclo"), ("Eyebrows", "eyebrows/eyebrow001/eyebrow001.mhclo"),
            ("Eyelashes", "eyelashes/eyelashes01/eyelashes01.mhclo"), ("Hair", "hair/short02/short02.mhclo")]
+# Shoes = MakeHuman system-asset shoes (CC0), refit by MPFB on every morph state like the eyes/hair. The meshes include a
+# sock tube, so faces are split by height into sole / upper / sock (only the upper takes the DB colour in the app).
+SHOES = {
+    "sneaker": dict(src="shoes05", sole_h=0.022, sole_hex="F2F0EA"),  # white sneaker → canvas/running styles
+    "derby": dict(src="shoes01", sole_h=0.012, sole_hex="2B2420"),    # brown lace-up → dress styles
+}
 ARM = ("shoulder01", "upperarm", "lowerarm", "wrist", "finger", "metacarpal")
 
 def _n(x, y, z): return Vector((x, y, z)).normalized()
@@ -62,11 +68,11 @@ GARMENTS = {
     # Built inner layer first. cuts(J) → cut list; offset (m) from skin; outward-only smoothing passes; drop arm
     # vertices entirely; min_skin = minimum distance from the skin; over = garment it is worn over and the gap kept
     # above that garment's surface (spike v1: the tee dipped under the pants at the buttocks).
-    "pants": dict(cuts=pants_cuts, offset=0.008, smooth=20, no_arms=True, min_skin=0.009, over=None, bridge=0.05),
+    "pants": dict(cuts=pants_cuts, offset=0.008, smooth=20, no_arms=True, min_skin=0.009, over=None, bridge=0.05, over_socks=True),
     "tee": dict(cuts=tee_cuts, offset=0.012, smooth=20, no_arms=False, min_skin=0.014, over=("pants", 0.010), bridge=0.04),
     # same pants with a straight leg (fit step after the shell); the tee is fitted over the skinny pants, which share
     # the waist/hip region, so it fits over both
-    "pants_straight": dict(cuts=pants_cuts, offset=0.008, smooth=20, no_arms=True, min_skin=0.009, over=None, bridge=0.05,
+    "pants_straight": dict(cuts=pants_cuts, offset=0.008, smooth=20, no_arms=True, min_skin=0.009, over=None, bridge=0.05, over_socks=True,
                            fit="straight"),
 }
 
@@ -118,6 +124,33 @@ def fit_legs(G, J, fit, ease=0.006, bins=24):
             if need > L and L > 1e-6: out[i] = Vector((c.x, c.y, p.z)) + r.normalized() * need
             if w > 0: moved.add(i)
     return out, moved
+
+def shoe_delete_verts():
+    """Union of the `delete_verts` ranges ("a - b c …") in every shoe's .mhclo (base-mesh vertex indices)."""
+    out = set()
+    for cfg in SHOES.values():
+        path = os.path.join(L.get_user_data(), "clothes", cfg["src"], cfg["src"] + ".mhclo")
+        lines = open(path, encoding="utf-8").read().splitlines()
+        i = next(n for n, l in enumerate(lines) if l.strip() == "delete_verts") + 1
+        toks = []
+        while i < len(lines) and lines[i].strip() and not lines[i].strip()[0].isalpha():
+            toks += lines[i].split(); i += 1
+        j = 0
+        while j < len(toks):
+            if j + 2 < len(toks) and toks[j + 1] == "-": out.update(range(int(toks[j]), int(toks[j + 2]) + 1)); j += 3
+            else: out.add(int(toks[j])); j += 1
+    return out
+
+def mesh_components(me):
+    """Connected-component id per vertex."""
+    parent = list(range(len(me.vertices)))
+    def find(x):
+        while parent[x] != x: parent[x] = parent[parent[x]]; x = parent[x]
+        return x
+    for e in me.edges:
+        a, b = find(e.vertices[0]), find(e.vertices[1])
+        if a != b: parent[a] = b
+    return [find(i) for i in range(len(me.vertices))]
 
 def vertex_normals(polys, P):
     me = bpy.data.meshes.new("_normals"); me.from_pydata(P, [], polys)
@@ -175,6 +208,9 @@ def build_states():
         for typ, rel in PROXIES:
             o = H.add_mhclo_asset(os.path.join(data, rel), body, asset_type=typ, set_up_rigging=False, subdiv_levels=0)
             prox[typ] = o
+        for key, cfg in SHOES.items():
+            prox["shoe:" + key] = H.add_mhclo_asset(os.path.join(data, "clothes", cfg["src"], cfg["src"] + ".mhclo"), body,
+                                                    asset_type="Clothes", set_up_rigging=False, subdiv_levels=0)
         res[name] = (body, prox)
     return res
 
@@ -396,10 +432,17 @@ def main():
 
     # body (helpers removed) + head proxies
     body_faces = [p.index for p in base_body.data.polygons if all(v in in_body for v in p.vertices)]
-    body = submesh("body", base_body, body_faces, pos)
+    # MakeHuman shoes don't fit around the foot: their .mhclo lists body vertices to delete (feet/ankles). Split those
+    # faces into a separate "feet" mesh; the web app hides it while shoes are worn (spike v7: toes poked 3 cm through).
+    covered = shoe_delete_verts()
+    feet_faces = [f for f in body_faces if any(v in covered for v in base_body.data.polygons[f].vertices)]
+    fs = set(feet_faces)
+    body = submesh("body", base_body, [f for f in body_faces if f not in fs], pos)
+    feet = submesh("feet", base_body, feet_faces, pos)
     skin = os.path.join(L.get_user_data(), "skins", "young_asian_male", "young_lightskinned_male_diffuse3.png")
-    body.data.materials.append(simple_material("skin", skin))
-    parts = [body]
+    skin_mat = simple_material("skin", skin)
+    body.data.materials.append(skin_mat); feet.data.materials.append(skin_mat)
+    parts = [body, feet]
     for typ, _ in PROXIES:
         src = st["base"][1][typ]
         ppos = {k: coords(v[1][typ]) for k, v in st.items()}
@@ -407,6 +450,43 @@ def main():
         o.data.materials.append(simple_material(typ.lower(), proxy_texture(src), alpha=typ != "Eyes"))
         parts.append(o)
     meta["files"]["body"] = export(parts, os.path.join(OUT, "body.glb"))
+
+    # shoes: same morph targets; faces split into <key>_sole / <key>_upper / <key>_sock material slots (the web app
+    # finds them by suffix). Tone/normal textures for the upper are built by scripts/build-material-textures.ts.
+    ankle_z = sum(J0[f"{s}-ankle"].z for s in ("l", "r")) / 2 if (J0 := joints(base_body, pos["base"])) else 0
+    meta["shoes"] = {}
+    sock_pts = {}
+    for key, cfg in SHOES.items():
+        src = st["base"][1]["shoe:" + key]
+        spos = {k: coords(v[1]["shoe:" + key]) for k, v in st.items()}
+        o = submesh(key, src, [p.index for p in src.data.polygons], spos)
+        mats = {}
+        for part in ("sole", "upper", "sock"):
+            m = bpy.data.materials.new(f"{key}_{part}"); o.data.materials.append(m); mats[part] = len(o.data.materials) - 1
+        # sock = the separate tube piece(s) that reach above the ankle; sole = faces within sole_h of the shoe's local
+        # underside (2 cm in plan), so the toe spring and heel don't make a jagged sole line (spike v7)
+        comp = mesh_components(o.data)
+        sock_ids = {c for c in set(comp) if max(o.data.vertices[v].co.z for v in range(len(comp)) if comp[v] == c) > ankle_z + 0.05}
+        flat = mathutils.kdtree.KDTree(len(o.data.vertices))
+        for v in o.data.vertices:
+            if comp[v.index] not in sock_ids: flat.insert(Vector((v.co.x, v.co.y, 0)), v.index)
+        flat.balance()
+        for p in o.data.polygons:
+            if comp[p.vertices[0]] in sock_ids: p.material_index = mats["sock"]; continue
+            c = p.center
+            bottom = min(o.data.vertices[j].co.z for _q, j, _d in flat.find_range(Vector((c.x, c.y, 0)), 0.02))
+            p.material_index = mats["sole"] if c.z - bottom < cfg["sole_h"] else mats["upper"]
+        meta["files"]["shoe_" + key] = export([o], os.path.join(OUT, "shoes", key + ".glb"))
+        # sock surface per state, for the pants to stay outside of (spike v7: sock poked 7 mm through skinny pants)
+        # (submesh keeps every vertex in order here, so o's vertex ids == the proxy's)
+        sock_verts = [v for v in range(len(comp)) if comp[v] in sock_ids]
+        for k in st:
+            sock_pts.setdefault(k, []).extend(spos[k][v] for v in sock_verts)
+        # paths relative to MPFB's user data folder (no machine-specific absolute paths in the repo)
+        rel = f"clothes/{cfg['src']}/{cfg['src']}"
+        has_normal = os.path.exists(os.path.join(L.get_user_data(), rel + "_normal.png"))
+        meta["shoes"][key] = {"sole_hex": "#" + cfg["sole_hex"], "diffuse": rel + "_diffuse.png",
+                              "normal": rel + "_normal.png" if has_normal else None}
 
     # garments
     rig = H.add_builtin_rig(base_body, "default", import_weights=True)  # only for bone weights used to cut regions
@@ -437,6 +517,13 @@ def main():
                     da, db = ud.get(a), ud.get(b)
                     if da is not None or db is not None:  # over the lower layer, incl. its cut edge
                         lo[i] = max(lo[i], max(x for x in (da, db) if x is not None) + gap)
+            if cfg.get("over_socks") and sock_pts.get(k):  # legs stay 4 mm outside the shoes' sock tube
+                kd = mathutils.kdtree.KDTree(len(sock_pts[k]))
+                for j, q in enumerate(sock_pts[k]): kd.insert(q, j)
+                kd.balance()
+                for i, p in enumerate(P[k]):
+                    for q, _j, _d in kd.find_range(p, 0.03):
+                        lo[i] = max(lo[i], (q - p).dot(N[k][i]) + 0.004)
             G[k], dist = shell(P[k], faces, cfg["offset"], cfg["smooth"], N[k], lo, cfg["bridge"])
             if cfg.get("fit"):  # fit → smooth out the radial push's ripples → fit again so smoothing can't narrow it
                 fitted, moved = fit_legs(G[k], J[k], cfg["fit"])

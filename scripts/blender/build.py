@@ -110,15 +110,25 @@ def main(args):
                 G[k] = fit_legs(smooth_points(fitted, faces, 8, moved), GJ[k], cfg["fit"])[0]
                 for i in moved:  # smoothing pulled the convex knee front into the skin (spike v6) → re-clamp
                     d = (G[k][i] - P[k][i]).dot(N[k][i])
-                    if d < cfg["min_skin"]: G[k][i] = G[k][i] + N[k][i] * (cfg["min_skin"] - d)
+                    want = cfg["min_skin"] + 0.002  # +2 mm: mixed sizes blend the per-state clamps (slim knee poked 1.1 mm)
+                    if d < want: G[k][i] = G[k][i] + N[k][i] * (want - d)
             layer_dist.setdefault(key, {})[k] = layer_distances(points, dist)
         if key in wanted:
             ob = garment_object(key, faces, {k: [b + (g - b) / EXTRAP.get(k, 1.0) for b, g in zip(G["base"], G[k])] for k in G})
             X.world_uv(ob)
+            if cfg["slot"] == "bottom": X.detail_uv(ob, J["base"]["pelvis"].y)
             f = f"garments/{key}.glb"
             manifest["shapes"][key] = {"file": f, "slot": cfg["slot"], "kind": "shape", "vertices": len(ob.data.vertices),
                                        "bytes": X.export_glb([ob], os.path.join(out, f))}
 
+    for key in wanted:
+        if SHAPES[key]["method"] != "detail": continue
+        style = key[len("detail-"):]
+        maps = {p: {"tone": f"details/{style}/tone.webp", "normal": f"details/{style}/normal.webp"} for p in SHAPES if p.startswith("pants-")}
+        manifest["shapes"][key] = {"slot": "bottom", "kind": "detail", "maps": maps}
+    J0 = J["base"]
+    manifest["detailFrame"] = {"v": list(X.DETAIL_V), "waist": round(J0["pelvis"].z + 0.07, 4), "pelvis": round(J0["pelvis"].z, 4),
+                               "crotch": round(min(pos["base"][v].z for v in in_body if abs(pos["base"][v].x) < 0.01 and pos["base"][v].z > 0.5 and pos["base"][v].z < J0["pelvis"].z), 4)}
     for _k, (b, prox) in st.items():  # hide the state rigs; exported objects stay visible for previews
         for o in [b, *prox.values()]: o.hide_viewport = o.hide_render = True
     data = X.write_manifest(out, args["repo"], manifest)

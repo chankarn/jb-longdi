@@ -12,6 +12,26 @@ def world_uv(ob):
             uv[li].uv = (c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y)
 
 
+DETAIL_V = (0.0, 1.20)  # detail UV v range (whole pants: below the range the texture would repeat) (m, base-state height) mapped to texture rows 1 → 0
+
+
+def detail_uv(ob, center_y):
+    """Second UV (TEXCOORD_1) for pants: u = angle around the body's vertical axis / π (front centre 0, sides ±0.5,
+    back centre ±1) remapped to 0…1; v = base-state height remapped over DETAIL_V. Faces straddling the back centre get
+    their negative side shifted by +2 so they don't interpolate across the whole texture (glTF splits those vertices)."""
+    import math
+    me = ob.data; uv = me.uv_layers.new(name="Detail").data
+    for p in me.polygons:
+        us = []
+        for li in p.loop_indices:
+            c = me.vertices[me.loops[li].vertex_index].co
+            us.append(math.atan2(c.x, -(c.y - center_y)) / math.pi)
+        if max(us) - min(us) > 1: us = [u + 2 if u < 0 else u for u in us]
+        for li, u in zip(p.loop_indices, us):
+            z = me.vertices[me.loops[li].vertex_index].co.z
+            uv[li].uv = ((u + 1) / 2, (z - DETAIL_V[0]) / (DETAIL_V[1] - DETAIL_V[0]))  # > 1 wraps (RepeatWrapping)
+
+
 def simple_material(name, img_path, alpha=False):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; b = nt.nodes["Principled BSDF"]

@@ -39,6 +39,24 @@ def grey(objs, value=0.55):
             if not s.material.name.split(".")[0].endswith("_sole"): s.material = m
 
 
+def detail_material(objs, maps, value=0.30):
+    """Grey fabric × detail tone map (+ normal map) sampled through the second UV (the pants detail UV)."""
+    m = bpy.data.materials.new("render_detail"); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = 0.8
+    uvn = nt.nodes.new("ShaderNodeUVMap")
+    tone = nt.nodes.new("ShaderNodeTexImage"); tone.image = bpy.data.images.load(os.path.join(DIR, maps["tone"]))
+    nrm = nt.nodes.new("ShaderNodeTexImage"); nrm.image = bpy.data.images.load(os.path.join(DIR, maps["normal"])); nrm.image.colorspace_settings.name = "Non-Color"
+    nmap = nt.nodes.new("ShaderNodeNormalMap")
+    mul = nt.nodes.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs["Factor"].default_value = 1.0
+    mul.inputs[6].default_value = (value, value, value, 1)
+    nt.links.new(uvn.outputs["UV"], tone.inputs["Vector"]); nt.links.new(uvn.outputs["UV"], nrm.inputs["Vector"])
+    nt.links.new(tone.outputs["Color"], mul.inputs[7]); nt.links.new(mul.outputs[2], b.inputs["Base Color"])
+    nt.links.new(nrm.outputs["Color"], nmap.inputs["Color"]); nt.links.new(nmap.outputs["Normal"], b.inputs["Normal"])
+    for o in objs:
+        uvn.uv_map = o.data.uv_layers[1].name; nmap.uv_map = o.data.uv_layers[1].name
+        o.data.materials.clear(); o.data.materials.append(m)
+
+
 def set_mix(mix):
     for o in bpy.context.scene.objects:
         if o.type == "MESH" and o.data.shape_keys:
@@ -74,8 +92,12 @@ def render_sheet(key, man):
     clear()
     load(man["body"]["file"])
     spec = man["shapes"][key]
-    worn = [key] + (["pants-straight"] if spec["slot"] == "top" and "pants-straight" in man["shapes"] else [])
-    for i, k in enumerate(worn): grey(load(man["shapes"][k]["file"]), 0.30 if i == 0 else 0.62)  # the shape darker than its companion
+    if spec["kind"] == "detail":  # detail maps shown on the straight leg
+        detail_material(load(man["shapes"]["pants-straight"]["file"]), spec["maps"]["pants-straight"])
+        spec = man["shapes"]["pants-straight"]
+    else:
+        worn = [key] + (["pants-straight"] if spec["slot"] == "top" and "pants-straight" in man["shapes"] else [])
+        for i, k in enumerate(worn): grey(load(man["shapes"][k]["file"]), 0.30 if i == 0 else 0.62)  # the shape darker than its companion
     for o in bpy.context.scene.objects:
         if o.name.split(".")[0] == "feet" and spec["slot"] == "shoes": o.hide_render = True
     set_mix(MIXES[MIX])
@@ -103,7 +125,7 @@ def render_sheet(key, man):
 def main():
     man = json.load(open(os.path.join(DIR, "manifest.json"), encoding="utf-8"))
     os.makedirs(OUT, exist_ok=True)
-    keys = [k for k in (arg("--only") or "").split(",") if k] or [k for k, s in man["shapes"].items() if s["kind"] == "shape"]
+    keys = [k for k in (arg("--only") or "").split(",") if k] or [k for k, s in man["shapes"].items() if s["kind"] in ("shape", "detail")]
     for k in keys: render_sheet(k, man)
 
 

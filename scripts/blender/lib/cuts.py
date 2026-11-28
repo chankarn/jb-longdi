@@ -164,12 +164,18 @@ SHAPES = {
     "shoe-canvas-low": dict(slot="shoes", kind="shape", method="mhclo", src="shoes05", sole_h=0.022, sole_hex="#F2F0EA"),
     "shoe-derby": dict(slot="shoes", kind="shape", method="mhclo", src="shoes01", sole_h=0.012, sole_hex="#2B2420"),
     "pants-skinny": dict(_PANTS),
+    "pants-slim": dict(_PANTS, fit="slim"),
     "pants-straight": dict(_PANTS, fit="straight"),
+    "pants-tapered": dict(_PANTS, fit="tapered"),
     "tee-crew": dict(_TOP, cuts=tee_crew_cuts),
     "tee-vneck": dict(_TOP, cuts=tee_vneck_cuts),
     "tee-scoop": dict(_TOP, cuts=tee_scoop_cuts),
     "tee-longsleeve": dict(_TOP, cuts=tee_longsleeve_cuts),
     "tank": dict(_TOP, cuts=tank_cuts),
+    # pocket/seam maps drawn in the pants detail UV (TEXCOORD_1) by scripts/build-material-textures.ts; the hip area is
+    # the same for every leg fit, so one map per style serves every pants-* shape
+    "detail-jeans": dict(slot="bottom", kind="detail", method="detail"),
+    "detail-chino": dict(slot="bottom", kind="detail", method="detail"),
 }
 
 
@@ -182,6 +188,9 @@ def deps(keys):
         for k in list(out):
             o = SHAPES[k].get("over")
             if o and o[0] not in out: out.add(o[0]); changed = True
+            if SHAPES[k]["method"] == "detail":  # maps reference every pants shape
+                for s, v in SHAPES.items():
+                    if s.startswith("pants-") and s not in out: out.add(s); changed = True
             if SHAPES[k].get("over_socks"):
                 for s, v in SHAPES.items():
                     if v["method"] == "mhclo" and s not in out: out.add(s); changed = True

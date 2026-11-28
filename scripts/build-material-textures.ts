@@ -4,6 +4,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { buildDetails } from './detail-textures';
 
 const SRC = path.resolve('art/materials');
 const OUT = path.resolve('public/3d/materials');
@@ -26,6 +27,7 @@ async function main() {
     console.log(`ok    ${key}`);
   }
   await shoes();
+  await buildDetails();
 }
 
 /** Shoe uppers: the MakeHuman shoe texture → grayscale tone (same centring as fabrics) + normal map, 1024 px,

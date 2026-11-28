@@ -22,7 +22,9 @@ def smooth_points(G, faces, passes, only):
 
 def leg_target(fit, ring_r, t):
     """Wanted radius below the knee for a fit. t = 0 at the knee … 1 at the ankle."""
-    if fit == "straight": return ring_r
+    if fit == "straight": return ring_r                  # knee width to the hem
+    if fit == "slim": return 0.85 * ring_r               # never narrower than 85 % of the knee
+    if fit == "tapered": return ring_r * (1 - 0.25 * t)  # knee width narrowing to 75 % at the ankle
     raise ValueError(f"unknown fit {fit}")
 
 

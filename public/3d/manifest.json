@@ -32,19 +32,77 @@
     "down": 0.9974
   },
   "shapes": {
+    "detail-chino": {
+      "slot": "bottom",
+      "kind": "detail",
+      "maps": {
+        "pants-skinny": {
+          "tone": "details/chino/tone.webp",
+          "normal": "details/chino/normal.webp"
+        },
+        "pants-slim": {
+          "tone": "details/chino/tone.webp",
+          "normal": "details/chino/normal.webp"
+        },
+        "pants-straight": {
+          "tone": "details/chino/tone.webp",
+          "normal": "details/chino/normal.webp"
+        },
+        "pants-tapered": {
+          "tone": "details/chino/tone.webp",
+          "normal": "details/chino/normal.webp"
+        }
+      }
+    },
+    "detail-jeans": {
+      "slot": "bottom",
+      "kind": "detail",
+      "maps": {
+        "pants-skinny": {
+          "tone": "details/jeans/tone.webp",
+          "normal": "details/jeans/normal.webp"
+        },
+        "pants-slim": {
+          "tone": "details/jeans/tone.webp",
+          "normal": "details/jeans/normal.webp"
+        },
+        "pants-straight": {
+          "tone": "details/jeans/tone.webp",
+          "normal": "details/jeans/normal.webp"
+        },
+        "pants-tapered": {
+          "tone": "details/jeans/tone.webp",
+          "normal": "details/jeans/normal.webp"
+        }
+      }
+    },
     "pants-skinny": {
       "file": "garments/pants-skinny.glb",
       "slot": "bottom",
       "kind": "shape",
       "vertices": 1404,
-      "bytes": 126112
+      "bytes": 136716
+    },
+    "pants-slim": {
+      "file": "garments/pants-slim.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 1404,
+      "bytes": 137504
     },
     "pants-straight": {
       "file": "garments/pants-straight.glb",
       "slot": "bottom",
       "kind": "shape",
       "vertices": 1404,
-      "bytes": 125796
+      "bytes": 136628
+    },
+    "pants-tapered": {
+      "file": "garments/pants-tapered.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 1404,
+      "bytes": 136812
     },
     "shoe-canvas-low": {
       "file": "shoes/shoe-canvas-low.glb",
@@ -129,6 +187,15 @@
     "vertices": 15645,
     "bytes": 1320444
   },
+  "detailFrame": {
+    "v": [
+      0.0,
+      1.2
+    ],
+    "waist": 0.9272,
+    "pelvis": 0.8572,
+    "crotch": 0.7638
+  },
   "version": 1,
-  "generatedBy": "scripts/blender/build.py@f51df8c"
+  "generatedBy": "scripts/blender/build.py@9c59913"
 }

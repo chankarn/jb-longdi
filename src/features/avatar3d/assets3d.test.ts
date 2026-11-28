@@ -57,6 +57,27 @@ describe('generated 3D assets', () => {
     }
   });
 
+  test('US-37 AC4: every detail has maps for every pants-* shape and the files exist', () => {
+    const m = readManifest() as unknown as { shapes: Record<string, { kind: string; maps?: Record<string, { tone: string; normal: string }> }> };
+    const pants = Object.keys(m.shapes).filter((k) => k.startsWith('pants-'));
+    const details = Object.entries(m.shapes).filter(([, s]) => s.kind === 'detail');
+    expect(details.map(([k]) => k).sort()).toEqual(['detail-chino', 'detail-jeans']);
+    for (const [k, s] of details) {
+      for (const p of pants) {
+        const map = s.maps?.[p];
+        expect(map, `${k} → ${p}`).toBeDefined();
+        for (const f of [map!.tone, map!.normal]) expect(fs.existsSync(path.join(DIR, f)), f).toBe(true);
+      }
+    }
+  });
+
+  test('US-46 AC4: every pants shape has TEXCOORD_1 (detail UV)', () => {
+    for (const [k, f] of shapeFiles().filter(([k]) => k.startsWith('pants-'))) {
+      const { json } = readGlbJson(path.join(DIR, f));
+      for (const mesh of json.meshes ?? []) for (const p of mesh.primitives) expect(p.attributes.TEXCOORD_1, k).toBeDefined();
+    }
+  });
+
   test('NFR: file sizes', () => {
     const m = readManifest();
     const bodySize = fs.statSync(path.join(DIR, m.body.file)).size;

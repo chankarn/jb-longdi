@@ -62,8 +62,8 @@ GARMENTS = {
     # Built inner layer first. cuts(J) → cut list; offset (m) from skin; outward-only smoothing passes; drop arm
     # vertices entirely; min_skin = minimum distance from the skin; over = garment it is worn over and the gap kept
     # above that garment's surface (spike v1: the tee dipped under the pants at the buttocks).
-    "pants": dict(cuts=pants_cuts, offset=0.008, smooth=20, no_arms=True, min_skin=0.006, over=None, bridge=0.05),
-    "tee": dict(cuts=tee_cuts, offset=0.012, smooth=20, no_arms=False, min_skin=0.014, over=("pants", 0.006), bridge=0.04),
+    "pants": dict(cuts=pants_cuts, offset=0.008, smooth=20, no_arms=True, min_skin=0.009, over=None, bridge=0.05),
+    "tee": dict(cuts=tee_cuts, offset=0.012, smooth=20, no_arms=False, min_skin=0.014, over=("pants", 0.010), bridge=0.04),
 }
 
 def vertex_normals(polys, P):
@@ -256,6 +256,19 @@ def shell(P, faces, offset, passes, body_n, lo, bridge=0.0):
             avg = sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges)
             new[v] = v.co.lerp(avg, 0.5)
         for v, c in new.items(): v.co = c
+    # edges (hem, sleeve ends, neckline) are skipped above; even them out along the edge loop, outward only — the
+    # hem point over the top of the gluteal cleft sat 8 mm deeper than its neighbours (notch at the back, spike v4)
+    idx = {v: i for i, v in enumerate(vs)}
+    ring = {v: [e.other_vert(v) for e in v.link_edges if e.is_boundary] for v in vs if v.is_boundary}
+    for _ in range(passes):
+        new = {}
+        for v, ns in ring.items():
+            if len(ns) != 2: continue
+            delta = ((ns[0].co + ns[1].co) / 2 - v.co) * 0.5
+            n = body_n[idx[v]]; inward = delta.dot(n)
+            if inward < 0: delta -= n * inward
+            new[v] = v.co + delta
+        for v, c in new.items(): v.co = c
     dist = []
     for i, v in enumerate(vs):
         n = body_n[i]; d = (v.co - P[i]).dot(n)
@@ -368,10 +381,17 @@ def main():
             if cfg["over"]:  # stay outside the lower layer: its distance from the skin + a gap
                 under, gap = cfg["over"]; ud = layer_dist[under][k]
                 for i, (a, b, t) in enumerate(points):
-                    if a in ud and b in ud: lo[i] = max(lo[i], ud[a] + (ud[b] - ud[a]) * t + gap)
+                    da, db = ud.get(a), ud.get(b)
+                    if da is not None or db is not None:  # over the lower layer, incl. its cut edge
+                        lo[i] = max(lo[i], max(x for x in (da, db) if x is not None) + gap)
             G[k], dist = shell(P[k], faces, cfg["offset"], cfg["smooth"], N[k], lo, cfg["bridge"])
-            # distance per body vertex (original vertices only) for layers worn over this one
-            layer_dist.setdefault(g, {})[k] = {a: d for (a, b, t), d in zip(points, dist) if a == b}
+            # distance per body vertex for layers worn over this one; cut-edge points count for both edge ends
+            # (spike v5: the pants waistband is all cut points, so the tee above it got no clearance and the band
+            # poked through at the hips by up to 4 mm)
+            ld = {}
+            for (a, b, t), d in zip(points, dist):
+                for v in {a, b}: ld[v] = max(ld.get(v, 0.0), d)
+            layer_dist.setdefault(g, {})[k] = ld
         ob = garment_object(g, faces, G)
         world_uv(ob)
         meta["files"][g] = export([ob], os.path.join(OUT, "garments", g + ".glb"))

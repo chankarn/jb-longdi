@@ -71,3 +71,12 @@
 - [ba] การ์ดลุคใช้หุ่น 2D ย่อเหมือนเดิม 3D อยู่ใน Dialog "ดู 3D" — why: WebGL context ต่อการ์ดเกินขีดจำกัดของเบราว์เซอร์ — alternatives: render ภาพนิ่งจาก 3D ไว้ล่วงหน้า
 - [ba] ลาย: stripe แถบ 1.5 ซม. · check ช่อง 3 ซม. · print = จุดสีรอง 4 ซม. · other = สีหลักล้วน — why: ต้องมีค่าที่ทดสอบได้ ปรับได้ที่ checkpoint — alternatives: texture ลายต่อทรง
 - [ba] เสื้อปล่อยชายทับกางเกงเสมอ ไม่มีโหมดเหน็บ · ตัวนอกเปิดหน้าแสดงแบบปิด 1 แบบ (open question 4)
+- [sa] Phase 2 blueprint `docs/phase2/SA_BLUEPRINT.md` · contract `docs/phase2/contracts/modules.d.ts` (ไม่มี Server Action/endpoint ใหม่)
+- [sa] ADR-P2-1 Blender headless (`npm run 3d:build`, `BLENDER_EXE`) + commit `.glb` ใน git — why: สร้างซ้ำได้ไม่ขึ้นกับ MCP — alternatives: รันผ่าน MCP แบบ spike (ใช้เป็น fallback ถ้า MPFB ไม่ทำงานใน background)
+- [sa] ADR-P2-2 ทรงเข้ารูป = shell จากผิวหุ่น (วิธี spike) · ทรงหลวม = cloth sim ต่อสถานะ — alternatives: ปั้นมือ + Surface Deform, MakeClothes
+- [sa] ADR-P2-3 detail map ของแบบกางเกง bake ต่อทรงขา — alternatives: mesh ต่อคู่แบบ×ทรงขา, decal projector
+- [sa] ADR-P2-4 ลายใน shader จาก `uv1` (เมตรรอบตัว, สถานะฐาน) — alternatives: texture ลาย + mask, world position
+- [sa] ADR-P2-5 fallback ทั้งหุ่นเป็น 2D เมื่อมีชิ้นขาด 3D
+- [sa] ไฟล์นอก `features/avatar3d/stage/` ห้าม import three (มี test) · Canvas `frameloop="demand"` · ส่วนสูงจริงวัดที่ 5 ค่า macro ลง manifest แล้ว morph map แบบ piecewise
+- [sa] ลบหน้า `/lab/3d` และ `spike_build.py` ในก้อน 4 เมื่อ build.py สร้างผลเท่า spike
+- [sa] เสนอ amend A4 (US-44 AC2 สีรองที่ขาด) status open รอผู้ใช้

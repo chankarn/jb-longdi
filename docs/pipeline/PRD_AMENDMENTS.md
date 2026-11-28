@@ -20,3 +20,10 @@
 - Kind: missing-rule
 - Problem: ImagePicker ของ kit กำหนด `accept="image/png,image/jpeg,image/webp"` ตายตัว หน้าต่างเลือกไฟล์จึงซ่อน .heic (ที่ PRD รองรับ) และ .avif (รูปที่ดาวน์โหลดจากเว็บมักเป็น AVIF)
 - Proposed text: AC1 "…เลือกไฟล์ jpg, png, webp, heic หรือ avif ขนาดไม่เกิน 10 MB…" · AC2 ข้อความ "รองรับ jpg, png, webp, heic, avif ไม่เกิน 10 MB"
+
+## A4 — สีรองที่ขาดของลาย 3D (Phase 2)   status: open
+- Raised by: sa (2026-11-29)
+- PRD location: docs/phase2/PRD.md US-44 AC2
+- Kind: fact
+- Problem: AC2 เขียนว่า "ใช้สีหลักที่เข้มขึ้น 25% (ฟังก์ชันเดียวกับ 2D ถ้ามี)" แต่ 2D ไม่มีฟังก์ชันนี้ — `Avatar.tsx` ใช้ `(p.secondary ?? p.primary)` คือสีรองเท่ากับสีหลัก ลายจึงมองไม่เห็นใน 2D · "ถ้ามี" ทดสอบไม่ได้ และ 2D กับ 3D จะแสดงไม่ตรงกัน
+- Proposed text: "AC2: ลายที่ต้องใช้สีรองแต่ชิ้นงานไม่มีสีรอง → ใช้สีหลักที่ค่า L (HSL) ลดลง 25% (`shade(hex, -0.25)` ใน `features/avatar3d/color.ts`) · หุ่น 2D ใช้กฎเดียวกัน (แก้ `Avatar.tsx` ให้เรียก `shade`)"

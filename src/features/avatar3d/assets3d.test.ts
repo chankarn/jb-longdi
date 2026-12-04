@@ -96,6 +96,17 @@ describe('generated 3D assets', () => {
     for (const k of chunk4) expect(ASSET_3D[k], k).toBeTruthy();
   });
 
+  test('US-47 AC1, US-48 AC1/AC2, US-49 AC1: chunk 5 styles all have ASSET_3D', () => {
+    const chunk5 = ['tshirt_henley', 'turtleneck', 'mockneck', 'polo_short', 'polo_long', 'polo_knit', 'slacks_pleated', 'cargo', 'jogger', 'sweatpants',
+      'shorts_chino', 'shorts_cargo', 'shorts_sport', 'canvas_high', 'slipon', 'running', 'loafer', 'oxford_shoe'];
+    for (const k of chunk5) expect(ASSET_3D[k], k).toBeTruthy();
+  });
+
+  test('Review 4: polo_short and polo_knit share the polo-short shape', () => {
+    expect(ASSET_3D.polo_short).toBe('polo-short');
+    expect(ASSET_3D.polo_knit).toBe('polo-short');
+  });
+
   test('US-36 AC3: CHECK_3D.md reports PASS and covers every shape in the manifest', () => {
     const report = fs.readFileSync(path.resolve('docs/phase2/CHECK_3D.md'), 'utf8');
     expect(report).toMatch(/## Result\s+PASS/);

@@ -32,7 +32,7 @@ function placket(f: Frame, depth: number, buttons: number) {
 
 type PantsStyle = 'jeans' | 'chino' | 'slacks' | 'cargo';
 
-function pants(style: PantsStyle, f: Frame) {
+function pants(style: PantsStyle, f: Frame, shorts = false) {
   const Y = yOf(f.v);
   const band = f.waist - 0.04; // waistband bottom edge
   const both = (deg: number, fn: (s: number) => string) => fn(deg) + fn(-deg);
@@ -80,7 +80,8 @@ function pants(style: PantsStyle, f: Frame) {
           + edge(`M${X(c - w - 1)} ${Y(top - 0.03)} H${X(c + w + 1)}`);
       };
       parts.push(both(1, (s) => patch(148 * s, 15, band - 0.08, band - 0.22)));
-      parts.push(both(1, (s) => patch(90 * s, 17, f.crotch - 0.05, f.crotch - 0.25))); // ±17°: wider wrapped to the back of skinny thighs
+      // ±17°: wider wrapped to the back of skinny thighs · shorts: smaller and higher, clear of the hem (knee + 5 cm)
+      parts.push(both(1, (s) => (shorts ? patch(90 * s, 15, f.crotch - 0.03, f.crotch - 0.15) : patch(90 * s, 17, f.crotch - 0.05, f.crotch - 0.25))));
     }
   }
   return parts.join('');
@@ -92,6 +93,7 @@ const DRAW: Record<string, (f: Frame) => string> = {
   chino: (f) => pants('chino', f),
   slacks: (f) => pants('slacks', f),
   cargo: (f) => pants('cargo', f),
+  'shorts-cargo': (f) => pants('cargo', f, true),
   henley: (f) => placket(f, 0.12, 3),
   polo: (f) => placket(f, 0.09, 2),
 };

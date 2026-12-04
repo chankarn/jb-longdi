@@ -246,6 +246,35 @@
         "weight_up": -0.00058
       }
     },
+    "shorts-cargo": {
+      "file": "garments/shorts-cargo.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 886,
+      "bytes": 55692,
+      "detail": {
+        "tone": "details/shorts-cargo/tone.webp",
+        "normal": "details/shorts-cargo/normal.webp"
+      }
+    },
+    "shorts-chino": {
+      "file": "garments/shorts-chino.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 806,
+      "bytes": 50668,
+      "detail": {
+        "tone": "details/chino/tone.webp",
+        "normal": "details/chino/normal.webp"
+      }
+    },
+    "shorts-sport": {
+      "file": "garments/shorts-sport.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 734,
+      "bytes": 46612
+    },
     "tank": {
       "file": "garments/tank.glb",
       "slot": "top",
@@ -334,5 +363,5 @@
     "crotch": 0.7638
   },
   "version": 1,
-  "generatedBy": "scripts/blender/build.py@b1d69c0"
+  "generatedBy": "scripts/blender/build.py@88a7abf"
 }

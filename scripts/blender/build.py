@@ -108,7 +108,8 @@ def main(args):
             G[k], dist = shell(P[k], faces, cfg["offset"], cfg["smooth"], N[k], lo, cfg["bridge"])
             if cfg.get("fit"):  # fit → smooth the radial push's ripples → fit again so smoothing can't narrow it
                 fitted, moved = fit_legs(G[k], GJ[k], cfg["fit"])
-                G[k] = fit_legs(smooth_points(fitted, faces, 8, moved), GJ[k], cfg["fit"])[0]
+                sm = smooth_points(fitted, faces, 8, moved)
+                G[k] = sm if isinstance(cfg["fit"], tuple) else fit_legs(sm, GJ[k], cfg["fit"])[0]  # the flare is relative: once
                 for i in moved:  # smoothing pulled the convex knee front into the skin (spike v6) → re-clamp
                     d = (G[k][i] - P[k][i]).dot(N[k][i])
                     want = cfg["min_skin"] + 0.002  # +2 mm: mixed sizes blend the per-state clamps (slim knee poked 1.1 mm)

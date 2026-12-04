@@ -30,7 +30,26 @@ def leg_target(fit, ring_r, t):
     raise ValueError(f"unknown fit {fit}")
 
 
+def flare_legs(G, J, amount=0.15, hem_above_knee=0.15):
+    """Shorts (fit = ("flare", amount, hem_above_knee)): each leg widens radially (around its hip→knee axis) from the hip joint down to the hem, to
+    1 + amount of its own width at the hem. Hips untouched (tops are fitted over them)."""
+    out = list(G); moved = set()
+    for s in ("l", "r"):
+        hip, knee = J[f"{s}-upper-leg"], J[f"{s}-knee"]
+        hem = knee.z + hem_above_knee
+        for i, p in enumerate(G):
+            if (p.x > 0) != (knee.x > 0) or p.z >= hip.z: continue
+            t = max(0.0, min(1.0, (hip.z - p.z) / (hip.z - hem)))
+            t = t * t * (3 - 2 * t)
+            c = hip.lerp(knee, (hip.z - p.z) / (hip.z - knee.z))
+            r = Vector((p.x - c.x, p.y - c.y, 0.0))
+            out[i] = Vector((c.x, c.y, p.z)) + r * (1 + amount * t)
+            moved.add(i)
+    return out, moved
+
+
 def fit_legs(G, J, fit, ease=0.006, bins=24):
+    if isinstance(fit, tuple): return flare_legs(G, J, *fit[1:])  # ("flare", amount, hem_above_knee)
     """Leg fit: from the knee down every leg cross-section is pushed out to the fit's width (per angle around the leg
     axis, from the pants' own width at the knee), blending in from mid-thigh. Radial push only (z kept), so the cut
     hem stays level. Computed per morph state from that state's joints, so it follows the body."""

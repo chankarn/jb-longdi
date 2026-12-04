@@ -185,6 +185,12 @@ def jogger_cuts(J):  # cuffed hem 3 cm higher than the other pants
             Plane("ankle", Vector((0, 0, (J["l-ankle"].z + J["r-ankle"].z) / 2 + 0.06)), _n(0, 0, -1))]
 
 
+def shorts_cuts(J, above_knee):
+    knee = (J["l-knee"].z + J["r-knee"].z) / 2
+    return [Plane("waist", Vector((0, 0, J["pelvis"].z + 0.07)), _n(0, 0, 1)),
+            Plane("hem", Vector((0, 0, knee + above_knee)), _n(0, 0, -1))]
+
+
 def boxers_cuts(J):
     """Base layer of the avatar (US-38 AC6): waistband 5 cm above the pelvis joint, legs end at 60 % up the thigh."""
     thigh = sum(J[f"{s}-knee"].z + 0.6 * (J[f"{s}-upper-leg"].z - J[f"{s}-knee"].z) for s in ("l", "r")) / 2
@@ -215,6 +221,11 @@ SHAPES = {
     # styles with their own leg shape (ignore the fit): cuffed above the ankle; sweatpants = looser jogger
     "pants-jogger": dict(_PANTS, cuts=jogger_cuts, fit="jogger"),
     "pants-sweat": dict(_PANTS, cuts=jogger_cuts, fit="sweat"),
+    # shorts: own shape per style (the app ignores the fit), hem height + flare per style (lib/shell.py flare_legs:
+    # without one the hem hugged the thigh like bike shorts), own detail map, no sock clearance
+    "shorts-chino": dict(_PANTS, cuts=lambda J: shorts_cuts(J, 0.10), over_socks=False, detail="chino", fit=("flare", 0.07, 0.10)),
+    "shorts-cargo": dict(_PANTS, cuts=lambda J: shorts_cuts(J, 0.05), over_socks=False, detail="shorts-cargo", fit=("flare", 0.10, 0.05)),
+    "shorts-sport": dict(_PANTS, cuts=lambda J: shorts_cuts(J, 0.15), over_socks=False, fit=("flare", 0.15, 0.15)),
     "tee-crew": dict(_TOP, cuts=tee_crew_cuts),
     "tee-vneck": dict(_TOP, cuts=tee_vneck_cuts),
     "tee-scoop": dict(_TOP, cuts=tee_scoop_cuts),

@@ -211,6 +211,14 @@ SHAPES = {
     "shoe-canvas-low": dict(slot="shoes", kind="shape", method="mhclo", src="shoes05", sole_h=0.022, sole_hex="#F2F0EA"),
     "shoe-court": dict(slot="shoes", kind="shape", method="mhclo", src="shoes02", sole_h=0.02, sole_hex="#EDEAE4"),
     "shoe-derby": dict(slot="shoes", kind="shape", method="mhclo", src="shoes01", sole_h=0.012, sole_hex="#2B2420"),
+    "shoe-loafer": dict(slot="shoes", kind="shape", method="mhclo", src="shoes03", sole_h=0.012, sole_hex="#2B2420"),
+    "shoe-oxford": dict(slot="shoes", kind="shape", method="mhclo", src="shoes04", sole_h=0.012, sole_hex="#1E1A17"),
+    # running / slip-on / high-top: marks (and the slip-on's laces) painted over in scripts/build-material-textures.ts
+    "shoe-running": dict(slot="shoes", kind="shape", method="mhclo", src="shoes06", sole_h=0.025, sole_hex="#F4F4F2"),
+    "shoe-slipon": dict(slot="shoes", kind="shape", method="mhclo", src="shoes05", sole_h=0.022, sole_hex="#F2F0EA"),
+    # + ankle tube (build.py high_tops): from 1 cm below to 7 cm above the ankle joints, 6 mm off the skin
+    "shoe-canvas-high": dict(slot="shoes", kind="shape", method="mhclo", src="shoes05", sole_h=0.022, sole_hex="#F2F0EA",
+                             high_collar=dict(**{"from": -0.01, "to": 0.07}, offset=0.006, uv=(0.293, 0.623))),
     # always worn under everything; the app hides it while a bottom is worn
     "boxers": dict(slot="base", kind="shape", method="shell", cuts=boxers_cuts, offset=0.006, smooth=12, no_arms=True,
                    min_skin=0.006, over=None, bridge=0.04),

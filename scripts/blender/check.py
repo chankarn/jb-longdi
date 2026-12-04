@@ -158,6 +158,16 @@ def main():
         for k, o in tops.items(): rec(f"{k} in head", mix_name, inside_head(o, body, neck_z))
         for k, c in collars.items():  # collar clear of the neck and not sunk into its own shirt (US-47 AC2)
             t = shapes[k][1]
+            if shapes[k][0] == "shoes":  # high-top ankle tube: off the skin, inside every pants hem (US-49 AC2)
+                rec(f"skin → {k}_collar", mix_name, pokes(body, c, scene_tree=tree_of(body, c)))
+                # above the shoe opening only the sock is inside the tube (the vamp overlaps its lowest 4 cm from outside,
+                # as on a real high-top: same upper material)
+                cz = [v.z for v in evaluated(c)[0]]
+                rec(f"{k} sock → {k}_collar", mix_name, pokes(t, c, (min(cz) + 0.04, max(cz)), tree_of(body, t, c)))
+                for bk, b in bottoms.items():
+                    pz = min(v.z for v in evaluated(b)[0])
+                    rec(f"{k}_collar → {bk}", mix_name, pokes(c, b, (pz + 0.005, 1.0), tree_of(body, c, b)))
+                continue
             rec(f"skin → {k}_collar", mix_name, pokes(body, c, scene_tree=tree_of(body, t, c)))
             rec(f"{k} → {k}_collar", mix_name, pokes(t, c, scene_tree=tree_of(body, t, c)))
         for tk, t in tops.items():

@@ -145,8 +145,8 @@ def shell(P, faces, offset, passes, body_n, lo, bridge=0.0):
     return out, dist
 
 
-def clearance(points, min_skin, over_dist=None, gap=0.0, socks=None, P=None, N=None):
-    """Per-point minimum distance from the skin: min_skin, the layer below (+gap), and 4 mm outside the sock tube."""
+def clearance(points, min_skin, over_dist=None, gap=0.0, socks=None, P=None, N=None, sock_gap=0.004):
+    """Per-point minimum distance from the skin: min_skin, the layer below (+gap), and sock_gap outside the sock tube."""
     lo = [min_skin] * len(points)
     if over_dist is not None:
         for i, (a, b, _t) in enumerate(points):
@@ -157,7 +157,7 @@ def clearance(points, min_skin, over_dist=None, gap=0.0, socks=None, P=None, N=N
         kd = kdtree(socks)
         for i, p in enumerate(P):
             for q, _j, _d in kd.find_range(p, 0.03):
-                lo[i] = max(lo[i], (q - p).dot(N[i]) + 0.004)
+                lo[i] = max(lo[i], (q - p).dot(N[i]) + sock_gap)
     return lo
 
 

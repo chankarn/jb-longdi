@@ -61,19 +61,23 @@ def main(args):
     manifest["body"] = {"file": "body.glb", "vertices": sum(len(o.data.vertices) for o in parts), "bytes": size}
 
     ankle_z = (J["base"]["l-ankle"].z + J["base"]["r-ankle"].z) / 2
-    sock_pts = {}
+    sock_pts, high_tops = {}, {}
+    def export_shoe(key, objs, spos, cfg):
+        f = f"shoes/{key}.glb"
+        manifest["shapes"][key] = {"file": f, "slot": "shoes", "kind": "shape", "vertices": sum(len(x.data.vertices) for x in objs),
+                                   "bytes": X.export_glb(objs, os.path.join(out, f)), "hidesFeet": True, "soleHex": cfg["sole_hex"],
+                                   "lift": SH.floor_lift(objs[0], spos, manifest["morphs"])}
+        manifest["shoeTextures"][key] = SH.texture_paths(cfg)
     for key, cfg in shoe_specs.items():
         src = st["base"][1]["shoe:" + key]
         spos = {k: coords(v[1]["shoe:" + key]) for k, v in st.items()}
         o = submesh(key, src, [p.index for p in src.data.polygons], spos)
         socks = SH.split_parts(o, key, cfg, ankle_z)
         for k in st: sock_pts.setdefault(k, []).extend(extrapolate(spos, k)[v] for v in socks)
-        if key in wanted:
-            f = f"shoes/{key}.glb"
-            manifest["shapes"][key] = {"file": f, "slot": "shoes", "kind": "shape", "vertices": len(o.data.vertices),
-                                       "bytes": X.export_glb([o], os.path.join(out, f)), "hidesFeet": True, "soleHex": cfg["sole_hex"],
-                                       "lift": SH.floor_lift(o, spos, manifest["morphs"])}
-            manifest["shoeTextures"][key] = SH.texture_paths(cfg)
+        if cfg.get("high_collar"):  # exported after its ankle collar is built, outside the shoe's own sock and tongue
+            inside = set(socks) | {v for v in range(len(spos["base"])) if spos["base"][v].z > ankle_z + cfg["high_collar"]["from"] + 0.015}
+            high_tops[key] = (o, spos, cfg, {k: [extrapolate(spos, k)[v] for v in inside] for k in st})
+        elif key in wanted: export_shoe(key, [o], spos, cfg)
 
     rig = H.add_builtin_rig(base_body, "default", import_weights=True)  # bone weights only, to cut arm regions
     bones = dominant_bones(base_body)
@@ -86,6 +90,30 @@ def main(args):
     GJ = {k: joints(base_body, GP[k]) for k in st}
     BN = {k: vertex_normals(polys, GP[k]) for k in st}
     bx = {v: arm_side(bones.get(v)) for v in in_body}
+    # high-top: canvas tube around each ankle (US-49 AC2), cut from the skin and offset like a garment; built before the
+    # pants, which keep clear of it like of a sock tube
+    for key, (o, spos, cfg, own_socks) in high_tops.items():
+        hc = cfg["high_collar"]
+        z0, z1 = ankle_z + hc["from"], ankle_z + hc["to"]
+        pts, fcs = [], []
+        for right in (True, False):  # contour_cut keeps one connected piece: one call per ankle
+            cand = {v for v in in_body if (pos["base"][v].x > 0) == right and bx[v] is None}
+            s_ = {v: max(z0 - pos["base"][v].z, pos["base"][v].z - z1) for v in cand}
+            p_, f_ = contour_cut(polys, cand, s_)
+            fcs += [[i + len(pts) for i in fc] for fc in f_]; pts += p_
+        P = {k: [GP[k][a].lerp(GP[k][b], t) for a, b, t in pts] for k in st}
+        N = {k: [BN[k][a].lerp(BN[k][b], t).normalized() for a, b, t in pts] for k in st}
+        # at least hc offset from the skin and 7 mm outside the shoe's sock and tongue (inside the sock the tube only
+        # showed in patches; at tall sizes the tongue poked 27 mm through it)
+        lo = {k: [d + 0.003 for d in clearance(pts, hc["offset"], socks=own_socks[k], P=P[k], N=N[k])] for k in st}
+        G = {k: shell(P[k], fcs, hc["offset"], 8, N[k], lo[k], 0.02)[0] for k in st}
+        for k in st: sock_pts.setdefault(k, []).extend(G[k])
+        if key in wanted:
+            col = garment_object(f"{key}_collar", fcs, {k: [b + (g - b) / EXTRAP.get(k, 1.0) for b, g in zip(G["base"], G[k])] for k in G})
+            uv = col.data.uv_layers.active.data
+            for l in uv: l.uv = hc["uv"]  # one plain spot of the upper texture (the app tints it with the shoe colour)
+            col.data.materials.append(next(m for m in o.data.materials if m.name.startswith(f"{key}_upper")))
+            export_shoe(key, [o, col], spos, cfg)
     layer_dist = {}
     for key in build:
         cfg = SHAPES[key]
@@ -104,7 +132,8 @@ def main(args):
         for k in st:
             over = cfg.get("over")
             lo = clearance(points, cfg["min_skin"], layer_dist[over[0]][k] if over else None, over[1] if over else 0.0,
-                           sock_pts.get(k) if cfg.get("over_socks") else None, P[k], N[k])
+                           sock_pts.get(k) if cfg.get("over_socks") else None, P[k], N[k],
+                           sock_gap=0.008)  # 8 mm: blended sizes drift (4 mm let the high-top collar through skinny by 2–4 mm)
             G[k], dist = shell(P[k], faces, cfg["offset"], cfg["smooth"], N[k], lo, cfg["bridge"])
             if cfg.get("fit"):  # fit → smooth the radial push's ripples → fit again so smoothing can't narrow it
                 fitted, moved = fit_legs(G[k], GJ[k], cfg["fit"])
@@ -112,7 +141,9 @@ def main(args):
                 G[k] = sm if isinstance(cfg["fit"], tuple) else fit_legs(sm, GJ[k], cfg["fit"])[0]  # the flare is relative: once
                 for i in moved:  # smoothing pulled the convex knee front into the skin (spike v6) → re-clamp
                     d = (G[k][i] - P[k][i]).dot(N[k][i])
-                    want = cfg["min_skin"] + 0.002  # +2 mm: mixed sizes blend the per-state clamps (slim knee poked 1.1 mm)
+                    # +2 mm: mixed sizes blend the per-state clamps (slim knee poked 1.1 mm); lo keeps the sock / high-top
+                    # clearance, which the smoothing also undid (high-top collar poked through tapered pants)
+                    want = max(cfg["min_skin"], lo[i]) + 0.002
                     if d < want: G[k][i] = G[k][i] + N[k][i] * (want - d)
             layer_dist.setdefault(key, {})[k] = layer_distances(points, dist)
         if key in wanted:

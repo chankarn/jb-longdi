@@ -800,4 +800,5 @@ export const en: Record<DictKey, string> = {
   'avatar3d.badge2d': "2D",
   'avatar3d.show2dMode': "Show in 2D",
   'avatar3d.show3dMode': "Show in 3D",
+  'outfits.view3d': "View 3D",
 };

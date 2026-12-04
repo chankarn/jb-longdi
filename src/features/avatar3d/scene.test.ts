@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { CATALOG3D as C, MANIFEST3D as M, piece } from '@/test/fixtures3d';
 import { toScene3D } from './scene';
+import { resolveOutfit } from '@/features/dress-up/resolve';
 
 const ALL = { mode: 'all' as const };
 const OPTS = { ignoreMissing: false, heightCm: 175, weightKg: 70 };
@@ -114,5 +115,33 @@ describe('toScene3D', () => {
   test('shorts use the style shape only (no fit)', () => {
     const p = toScene3D({ bottom: piece('bottom', 'shorts_chino', { isShorts: true }) }, C, M, ALL, OPTS);
     expect(p.missing).toEqual([{ slot: 'bottom', label: 'ชิโน่สั้น' }]);
+  });
+});
+
+describe('outfit dialog (US-50)', () => {
+  const RC = {
+    styles: [{ id: 1, key: 'tshirt_crew', categoryKey: 'top', nameTh: 'เสื้อยืดคอกลม', isShorts: false, formality: 2 }],
+    fits: [], colors: [],
+  };
+  const item = (id: number, styleKey: string, fitKey: string | null = null) => ({
+    id, styleId: 1, styleKey, categoryKey: 'x', isShorts: false, fitKey, label: styleKey,
+    color: { hex: '#1F3A5F', isNeutral: false, nameTh: 'กรม' }, secondary: null, pattern: 'plain', material: 'fabric',
+  });
+
+  test('US-50 AC3: outfit with a deleted item resolves without that slot and shows boxers', () => {
+    // item 2 (the jeans) was deleted: the outfit row still points at it, the item list no longer has it
+    const o = resolveOutfit({ top: { kind: 'item', itemId: 1 }, bottom: { kind: 'item', itemId: 2 } }, [item(1, 'tshirt_crew')], RC);
+    expect(Object.keys(o)).toEqual(['top']);
+    const p = toScene3D(o, C, M, ALL, { ...OPTS, ignoreMissing: true });
+    expect(files(p)).toEqual(['garments/boxers.glb', 'garments/tee-crew.glb']);
+    expect(p.missing).toEqual([]);
+  });
+
+  test('Review 1: dialog outfit with a wide-fit item lists it as missing', () => {
+    const o = resolveOutfit({ top: { kind: 'item', itemId: 1 }, bottom: { kind: 'item', itemId: 3 } }, [item(1, 'tshirt_crew'), item(3, 'jeans', 'wide')], RC);
+    const p = toScene3D(o, C, M, ALL, { ...OPTS, ignoreMissing: true });
+    expect(p.missing).toEqual([{ slot: 'bottom', label: 'ขากว้าง' }]);
+    expect(p.layers.map((l) => l.slot)).not.toContain('bottom');
+    expect(files(p)).toContain('garments/boxers.glb');
   });
 });

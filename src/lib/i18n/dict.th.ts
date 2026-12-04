@@ -818,6 +818,7 @@ export const th = {
   'avatar3d.badge2d': "2D",
   'avatar3d.show2dMode': "แสดงแบบ 2D",
   'avatar3d.show3dMode': "แสดงแบบ 3D",
+  'outfits.view3d': "ดู 3D",
 } as const;
 
 export type DictKey = keyof typeof th;

@@ -116,10 +116,14 @@ def main(args):
         if key in wanted:
             ob = garment_object(key, faces, {k: [b + (g - b) / EXTRAP.get(k, 1.0) for b, g in zip(G["base"], G[k])] for k in G})
             X.world_uv(ob)
-            if cfg["slot"] == "bottom": X.detail_uv(ob, J["base"]["pelvis"].y)
+            if cfg["slot"] in ("bottom", "top"):
+                X.detail_uv(ob, J["base"]["pelvis"].y, X.DETAIL_V_TOP if cfg["slot"] == "top" else None)
             f = f"garments/{key}.glb"
             manifest["shapes"][key] = {"file": f, "slot": cfg["slot"], "kind": "shape", "vertices": len(ob.data.vertices),
                                        "bytes": X.export_glb([ob], os.path.join(out, f))}
+            if cfg.get("detail"):  # the shape's own map (scripts/detail-textures.ts draws details/<name>/)
+                d = cfg["detail"]
+                manifest["shapes"][key]["detail"] = {"tone": f"details/{d}/tone.webp", "normal": f"details/{d}/normal.webp"}
 
     for key in wanted:
         if SHAPES[key]["method"] != "detail": continue
@@ -127,7 +131,8 @@ def main(args):
         maps = {p: {"tone": f"details/{style}/tone.webp", "normal": f"details/{style}/normal.webp"} for p in SHAPES if p.startswith("pants-")}
         manifest["shapes"][key] = {"slot": "bottom", "kind": "detail", "maps": maps}
     J0 = J["base"]
-    manifest["detailFrame"] = {"v": list(X.DETAIL_V), "waist": round(J0["pelvis"].z + 0.07, 4), "pelvis": round(J0["pelvis"].z, 4),
+    manifest["detailFrame"] = {"v": list(X.DETAIL_V), "topV": list(X.DETAIL_V_TOP), "neck": round(J0["neck"].z, 4),
+                               "waist": round(J0["pelvis"].z + 0.07, 4), "pelvis": round(J0["pelvis"].z, 4),
                                "crotch": round(min(pos["base"][v].z for v in in_body if abs(pos["base"][v].x) < 0.01 and pos["base"][v].z > 0.5 and pos["base"][v].z < J0["pelvis"].z), 4)}
     for _k, (b, prox) in st.items():  # hide the state rigs; exported objects stay visible for previews
         for o in [b, *prox.values()]: o.hide_viewport = o.hide_render = True

@@ -27,19 +27,23 @@ function resolve(p: Piece, c: Catalog3D, m: Manifest3D): Resolved {
   const styleName = style?.nameTh ?? p.label;
   const shape = (key: string | null | undefined) => {
     const s = key ? m.shapes[key] : undefined;
-    return s && s.kind === 'shape' && s.file ? s.file : null;
+    return s && s.kind === 'shape' && s.file ? s : null;
   };
+  const own = (s: NonNullable<ReturnType<typeof shape>>): Resolved => ({ file: s.file!, ...(s.detail ? { detail: s.detail } : {}) });
   if (p.slot === 'bottom' && !p.isShorts) {
-    const own = style?.asset3d ? m.shapes[style.asset3d] : undefined;
-    if (!own) return { missing: styleName };                       // long pants need a 3D style (detail or own shape)
-    if (own.kind === 'shape' && own.file) return { file: own.file };  // e.g. jogger: own leg shape, fit ignored
+    const st = style?.asset3d ? m.shapes[style.asset3d] : undefined;
+    if (!st) return { missing: styleName };                 // long pants need a 3D style (detail or own shape)
+    const self = shape(style!.asset3d);
+    if (self) return own(self);                             // e.g. jogger: own leg shape, fit ignored
     const fit = c.fits.find((f) => f.key === (p.fitKey ?? 'straight'));
-    const file = shape(fit?.asset3d);
-    if (!fit || !file) return { missing: fit?.nameTh ?? styleName };
-    return { file, detail: own.maps?.[fit.asset3d!] };
+    const legs = shape(fit?.asset3d);
+    if (!fit || !legs) return { missing: fit?.nameTh ?? styleName };
+    const detail = st.maps?.[fit.asset3d!] ?? legs.detail;  // the style's map for this fit, else the leg shape's own
+    return { file: legs.file!, ...(detail ? { detail } : {}) };
   }
-  const file = shape(style?.asset3d);
-  return file ? { file } : { missing: styleName };
+  // tops, outer, shoes and shorts: the style's own shape (shorts ignore a fitKey left over from 2D data)
+  const s = shape(style?.asset3d);
+  return s ? own(s) : { missing: styleName };
 }
 
 export function toScene3D(outfit: Outfit, catalog: Catalog3D, manifest: Manifest3D, view: View3D, opts: Scene3DOptions): Scene3DPlan {

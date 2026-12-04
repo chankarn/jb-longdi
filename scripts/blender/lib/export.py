@@ -13,12 +13,15 @@ def world_uv(ob):
 
 
 DETAIL_V = (0.0, 1.20)  # detail UV v range (whole pants: below the range the texture would repeat) (m, base-state height) mapped to texture rows 1 → 0
+DETAIL_V_TOP = (0.70, 1.60)  # tops (hem … neck; long sleeves reach the wrists at ≈ 0.8 m in the A-pose)
 
 
-def detail_uv(ob, center_y):
+def detail_uv(ob, center_y, frame=None):
     """Second UV (TEXCOORD_1) for pants: u = angle around the body's vertical axis / π (front centre 0, sides ±0.5,
     back centre ±1) remapped to 0…1; v = base-state height remapped over DETAIL_V. Faces straddling the back centre get
-    their negative side shifted by +2 so they don't interpolate across the whole texture (glTF splits those vertices)."""
+    their negative side shifted by +2 so they don't interpolate across the whole texture (glTF splits those vertices).
+    Tops use DETAIL_V_TOP (their own maps; the pants frame stops below the chest)."""
+    lo, hi = frame or DETAIL_V
     import math
     me = ob.data; uv = me.uv_layers.new(name="Detail").data
     for p in me.polygons:
@@ -29,7 +32,7 @@ def detail_uv(ob, center_y):
         if max(us) - min(us) > 1: us = [u + 2 if u < 0 else u for u in us]
         for li, u in zip(p.loop_indices, us):
             z = me.vertices[me.loops[li].vertex_index].co.z
-            uv[li].uv = ((u + 1) / 2, (z - DETAIL_V[0]) / (DETAIL_V[1] - DETAIL_V[0]))  # > 1 wraps (RepeatWrapping)
+            uv[li].uv = ((u + 1) / 2, (z - lo) / (hi - lo))  # > 1 wraps (RepeatWrapping)
 
 
 def simple_material(name, img_path, alpha=False):

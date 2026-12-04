@@ -78,8 +78,9 @@ describe('generated 3D assets', () => {
     }
   });
 
-  test('US-46 AC4: every pants shape has TEXCOORD_1 (detail UV)', () => {
-    for (const [k, f] of shapeFiles().filter(([k]) => k.startsWith('pants-'))) {
+  test('US-46 AC4, US-47: every top and pants shape has TEXCOORD_1 (detail UV)', () => {
+    const m = readManifest() as unknown as { shapes: Record<string, { slot: string }> };
+    for (const [k, f] of shapeFiles().filter(([k]) => ['top', 'bottom'].includes(m.shapes[k].slot))) {
       const { json } = readGlbJson(path.join(DIR, f));
       for (const mesh of json.meshes ?? []) for (const p of mesh.primitives) expect(p.attributes.TEXCOORD_1, k).toBeDefined();
     }

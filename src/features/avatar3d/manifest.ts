@@ -12,6 +12,8 @@ const shape = z.object({
   vertices: z.number().optional(), bytes: z.number().optional(), hidesFeet: z.boolean().optional(),
   soleHex: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(), lift: morphDelta.optional(),
   maps: z.record(z.object({ tone: webp, normal: webp })).optional(),
+  /** the shape's own detail map (henley placket, cargo-shorts pockets) in its detail UV */
+  detail: z.object({ tone: webp, normal: webp }).optional(),
 }).refine((s) => (s.kind === 'shape' ? !!s.file : !!s.maps), 'shape needs file, detail needs maps');
 
 export const Manifest3DSchema = z.object({

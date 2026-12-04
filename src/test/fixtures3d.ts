@@ -5,6 +5,8 @@ import type { Piece } from '@/features/match/types';
 export const CATALOG3D: Catalog3D = {
   styles: [
     { key: 'tshirt_crew', nameTh: 'เสื้อยืดคอกลม', asset3d: 'tee-crew' },
+    { key: 'tshirt_henley', nameTh: 'เฮนลีย์', asset3d: 'tee-henley' },
+    { key: 'shorts_cargo', nameTh: 'คาร์โก้ขาสั้น', asset3d: 'shorts-cargo' },
     { key: 'jeans', nameTh: 'ยีนส์', asset3d: 'detail-jeans' },
     { key: 'slacks_pleated', nameTh: 'สแล็คจีบหน้า', asset3d: null },
     { key: 'jogger', nameTh: 'จ็อกเกอร์', asset3d: 'pants-jogger' },
@@ -28,6 +30,8 @@ export const MANIFEST3D: Manifest3D = {
   shapes: {
     boxers: { file: 'garments/boxers.glb', slot: 'base', kind: 'shape' },
     'tee-crew': { file: 'garments/tee-crew.glb', slot: 'top', kind: 'shape' },
+    'tee-henley': { file: 'garments/tee-henley.glb', slot: 'top', kind: 'shape', detail: { tone: 'details/henley/tone.webp', normal: 'details/henley/normal.webp' } },
+    'shorts-cargo': { file: 'garments/shorts-cargo.glb', slot: 'bottom', kind: 'shape', detail: { tone: 'details/shorts-cargo/tone.webp', normal: 'details/shorts-cargo/normal.webp' } },
     'pants-straight': { file: 'garments/pants-straight.glb', slot: 'bottom', kind: 'shape' },
     'pants-skinny': { file: 'garments/pants-skinny.glb', slot: 'bottom', kind: 'shape' },
     'pants-jogger': { file: 'garments/pants-jogger.glb', slot: 'bottom', kind: 'shape' },

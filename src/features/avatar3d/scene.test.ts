@@ -14,6 +14,21 @@ describe('toScene3D', () => {
     expect(bottom.detail).toEqual({ tone: 'details/jeans/tone.webp', normal: 'details/jeans/normal.webp' });
   });
 
+  test('US-47: shape-level detail map reaches the layer (henley placket)', () => {
+    const p = toScene3D({ top: piece('top', 'tshirt_henley') }, C, M, ALL, OPTS);
+    const top = p.layers.find((l) => l.slot === 'top')!;
+    expect(top.file).toBe('garments/tee-henley.glb');
+    expect(top.detail).toEqual(M.shapes['tee-henley'].detail);
+  });
+
+  test('Review 3: shorts with a stale fitKey use the style shape', () => {
+    const p = toScene3D({ bottom: piece('bottom', 'shorts_cargo', { isShorts: true, fitKey: 'wide' }) }, C, M, ALL, OPTS);
+    expect(p.missing).toEqual([]);
+    const bottom = p.layers.find((l) => l.slot === 'bottom')!;
+    expect(bottom.file).toBe('garments/shorts-cargo.glb');
+    expect(bottom.detail).toEqual(M.shapes['shorts-cargo'].detail);
+  });
+
   test('US-37 AC2: shape-kind style (jogger fixture) ignores fit', () => {
     const p = toScene3D({ bottom: piece('bottom', 'jogger', { fitKey: 'wide' }) }, C, M, ALL, OPTS);
     expect(p.missing).toEqual([]);

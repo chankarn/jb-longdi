@@ -143,7 +143,10 @@ def _past_fingers(J, s):
 def tank_cuts(J):
     nk = J["neck"]  # narrow-ish neck + armholes → ~2.5 cm straps over the shoulders
     neck = NeckHole("neck", nk.x, nk.y - 0.035, 0.075, 0.12, Vector((nk.x, nk.y, nk.z - 0.03)), _n(0, -0.5, 1))
-    return [_hem(J), neck, _head(J), *(ArmHole(f"arm-{s}", J[f"{s}-shoulder"], _past_fingers(J, s)) for s in ("l", "r"))]
+    # shoulder end of the axis 3 cm behind the joint (the lower armhole stays put): on the joint the back strap ran
+    # wider than the front one and its inside showed as a dark sliver over the shoulder from the front (chunk 4 review)
+    back = Vector((0, 0.03, 0))
+    return [_hem(J), neck, _head(J), *(ArmHole(f"arm-{s}", J[f"{s}-shoulder"] + back, _past_fingers(J, s)) for s in ("l", "r"))]
 
 
 def pants_cuts(J):

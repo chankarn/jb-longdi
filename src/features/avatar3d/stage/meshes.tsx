@@ -30,7 +30,10 @@ export function applyMorphs(root: THREE.Object3D, m: Morphs) {
 }
 
 export function Body({ file, morphs, showFeet }: { file: string; morphs: Morphs; showFeet: boolean }) {
-  const { scene } = useGLTF(url(file));
+  const { scene: cached } = useGLTF(url(file));
+  // own copy: the outfit dialog and the dress-up page can each show a scene (a THREE object has one parent);
+  // geometry and materials stay shared, morph influences live on the clone
+  const scene = React.useMemo(() => cached.clone(true), [cached]);
   React.useLayoutEffect(() => {
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh;

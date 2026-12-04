@@ -3,6 +3,7 @@
 import * as React from 'react';
 import dynamic from 'next/dynamic';
 import { toast } from '@/components/feedback';
+import { Loader } from '@/components/Loading';
 import { Avatar } from '@/features/avatar/Avatar';
 import type { Outfit, Slot } from '@/features/match/types';
 import { useLang, useT } from '@/lib/i18n/client';
@@ -84,7 +85,9 @@ export function AvatarView({ outfit, catalog, heightCm, weightKg, view, force3D,
       {show3D ? (
         <AvatarStage3D plan={plan} manifest={manifest} heightCm={heightCm} weightKg={weightKg} label={sceneLabel(visibleOutfit, lang)}
           onFail={onFail} onLost={onLost} onSlow={onSlow} probeFps={!auto && !force3D} />
-      ) : want3D && !manifest && !error ? null : (
+      ) : want3D && !manifest && !error ? (
+        <div className="absolute inset-0 flex items-center justify-center"><Loader size={32} label={t('common.loading')} /></div>
+      ) : (
         <Avatar outfit={outfit} heightCm={heightCm} weightKg={weightKg} view={view} className="mx-auto" />
       )}
       {show3D && plan.bmiCapped && <p className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-xs text-ink-mute">{t('avatar3d.bmiCap')}</p>}

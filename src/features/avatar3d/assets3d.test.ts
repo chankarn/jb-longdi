@@ -38,6 +38,12 @@ describe('generated 3D assets', () => {
     for (const f of listed) expect(fs.existsSync(path.join(DIR, f)), f).toBe(true);
   });
 
+  test('US-35 AC1: every manifest shape is still defined in SHAPES', () => {
+    const cuts = fs.readFileSync(path.resolve('scripts/blender/lib/cuts.py'), 'utf8');
+    const defined = new Set([...cuts.matchAll(/^\s+"([a-z0-9-]+)": dict\(/gm)].map((m) => m[1]));
+    for (const k of Object.keys(readManifest().shapes)) expect(defined, k).toContain(k);
+  });
+
   test('US-35 AC2: every shape has the 4 morphs with as many vertices as the base mesh', () => {
     for (const file of [readManifest().body.file, ...shapeFiles().map(([, f]) => f)]) {
       const { json } = readGlbJson(path.join(DIR, file));

@@ -84,14 +84,24 @@ def git_sha(repo):
         return "unknown"
 
 
-def write_manifest(out_dir, repo, manifest):
-    """Merge into an existing manifest (partial --only builds keep the other shapes)."""
+def write_manifest(out_dir, repo, manifest, known=None):
+    """Merge into an existing manifest (partial --only builds keep the other shapes). Shapes not in `known` (removed
+    from SHAPES) are dropped, and .glb files under garments/ and shoes/ that no shape references are deleted."""
     path = os.path.join(out_dir, "manifest.json")
     old = {}
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f: old = json.load(f)
     shapes = {**old.get("shapes", {}), **manifest["shapes"]}
     tex = {**old.get("shoeTextures", {}), **manifest.get("shoeTextures", {})}
+    if known is not None:
+        shapes = {k: v for k, v in shapes.items() if k in known}
+        tex = {k: v for k, v in tex.items() if k in known}
+        used = {v["file"] for v in shapes.values() if v.get("file")}
+        for d in ("garments", "shoes"):
+            folder = os.path.join(out_dir, d)
+            if not os.path.isdir(folder): continue
+            for name in os.listdir(folder):
+                if name.endswith(".glb") and f"{d}/{name}" not in used: os.remove(os.path.join(folder, name))
     data = {**manifest, "version": 1, "generatedBy": f"scripts/blender/build.py@{git_sha(repo)}",
             "shapes": dict(sorted(shapes.items())), "shoeTextures": dict(sorted(tex.items()))}
     with open(path, "w", encoding="utf-8", newline="\n") as f:

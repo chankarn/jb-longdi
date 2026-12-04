@@ -164,7 +164,7 @@
       "slot": "top",
       "kind": "shape",
       "vertices": 1538,
-      "bytes": 116024
+      "bytes": 116180
     },
     "tee-crew": {
       "file": "garments/tee-crew.glb",
@@ -224,5 +224,5 @@
     "crotch": 0.7638
   },
   "version": 1,
-  "generatedBy": "scripts/blender/build.py@79000e8"
+  "generatedBy": "scripts/blender/build.py@c1391b3"
 }

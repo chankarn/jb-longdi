@@ -131,7 +131,7 @@ def main(args):
                                "crotch": round(min(pos["base"][v].z for v in in_body if abs(pos["base"][v].x) < 0.01 and pos["base"][v].z > 0.5 and pos["base"][v].z < J0["pelvis"].z), 4)}
     for _k, (b, prox) in st.items():  # hide the state rigs; exported objects stay visible for previews
         for o in [b, *prox.values()]: o.hide_viewport = o.hide_render = True
-    data = X.write_manifest(out, args["repo"], manifest)
+    data = X.write_manifest(out, args["repo"], manifest, known=set(SHAPES))
     for k in wanted: print(f"BUILD {k}: {data['shapes'][k].get('vertices')} verts, {data['shapes'][k].get('bytes')} bytes")
     print("BUILD heights", data["heights"], "girth", data["girth"])
     return data

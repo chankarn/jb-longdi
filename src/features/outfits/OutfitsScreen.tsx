@@ -91,9 +91,9 @@ export function OutfitsScreen({ outfits, total, tags, tag, catalog, items, profi
                   {o.missing.map((m) => <p key={m.slot} className="text-xs text-warn-700">{m.label} ถูกลบไปแล้ว</p>)}
                   {o.tags.length > 0 && <div className="flex flex-wrap gap-1">{o.tags.map((t) => <Chip key={t} tone="mute">{t}</Chip>)}</div>}
                   <p className="text-xs text-ink-mute">แก้ไข {formatDate(o.updatedAt)}</p>
-                  <div className="mt-auto flex gap-2">
-                    {view3dButton(o, 'flex-1')}
-                    <Link href={`/?outfit=${o.id}`} className="flex-1"><Button size="sm" className="w-full"><Wand2 size={14} /> แต่งต่อ</Button></Link>
+                  <div className="mt-auto grid gap-1.5 sm:grid-cols-2 sm:gap-2">
+                    {view3dButton(o, 'w-full')}
+                    <Link href={`/?outfit=${o.id}`}><Button size="sm" className="w-full"><Wand2 size={14} /> แต่งต่อ</Button></Link>
                   </div>
                 </div>
               </li>

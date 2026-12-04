@@ -21,7 +21,7 @@ import { Body, Cloth, Shoe } from './meshes';
 
 export interface AvatarStage3DProps {
   plan: Scene3DPlan; manifest: Manifest3D; heightCm: number; weightKg: number; label: string;
-  onFail: (slot: Slot | 'base' | 'body') => void; onSlow: () => void; probeFps: boolean; className?: string;
+  onFail: (slot: Slot | 'base' | 'body') => void; onLost: () => void; onSlow: () => void; probeFps: boolean; className?: string;
 }
 
 const REF_HEIGHT_M = 1.75;
@@ -62,20 +62,11 @@ function FpsProbe({ onDone }: { onDone: (slow: boolean) => void }) {
   return null;
 }
 
-/** Ground shadow tinted with the --ink token (read once per theme change). */
-function useInkColour() {
-  const [c, setC] = React.useState('#000000');
-  React.useEffect(() => {
-    const read = () => {
-      const v = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim().split(/\s+/).map(Number);
-      if (v.length === 3 && v.every((n) => Number.isFinite(n))) setC(new THREE.Color(v[0] / 255, v[1] / 255, v[2] / 255).getStyle());
-    };
-    read();
-    const mo = new MutationObserver(read);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
-    return () => mo.disconnect();
-  }, []);
-  return c;
+/** Mounted inside the Suspense boundary: runs once everything above it has loaded. */
+function Loaded({ onLoaded }: { onLoaded: () => void }) {
+  const invalidate = useThree((s) => s.invalidate);
+  React.useEffect(() => { onLoaded(); invalidate(); }, [onLoaded, invalidate]);
+  return null;
 }
 
 function Avatar({ plan, manifest, morphs, onFail }: { plan: Scene3DPlan; manifest: Manifest3D; morphs: Morphs; onFail: AvatarStage3DProps['onFail'] }) {
@@ -96,7 +87,7 @@ function Avatar({ plan, manifest, morphs, onFail }: { plan: Scene3DPlan; manifes
   );
 }
 
-export default function AvatarStage3D({ plan, manifest, heightCm, weightKg, label, onFail, onSlow, probeFps, className }: AvatarStage3DProps) {
+export default function AvatarStage3D({ plan, manifest, heightCm, weightKg, label, onFail, onLost, onSlow, probeFps, className }: AvatarStage3DProps) {
   const t = useT();
   const morphs = React.useMemo(() => morphInfluences(heightCm, weightKg, manifest.heights), [heightCm, weightKg, manifest.heights]);
   const h = heightAt(manifest.heights, morphs.height_up - morphs.height_down) / 100;
@@ -106,30 +97,31 @@ export default function AvatarStage3D({ plan, manifest, heightCm, weightKg, labe
   const switching = shown !== plan;
   const { active, progress } = useProgress();
   const [ready, setReady] = React.useState(false);
-  React.useEffect(() => { if (!active && progress === 100) setReady(true); }, [active, progress]);
+  const loaded = React.useCallback(() => setReady(true), []);
   const [probing, setProbing] = React.useState(probeFps);
   const controls = React.useRef<OrbitControlsImpl | null>(null);
   const reduce = React.useSyncExternalStore(
     (cb) => { const m = window.matchMedia('(prefers-reduced-motion: reduce)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); },
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches, () => true,
   );
-  const ink = useInkColour();
-  const lost = React.useCallback(() => onFail('body'), [onFail]);
+  const anim = React.useRef<{ frame: number; target: number } | null>(null);
 
   const rotateTo = (target: number) => {
     const c = controls.current; if (!c) return;
+    if (anim.current) cancelAnimationFrame(anim.current.frame);
     const from = c.getAzimuthalAngle();
     let d = target - from; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
-    if (reduce) { c.setAzimuthalAngle(target); c.update(); return; }
+    if (reduce) { c.setAzimuthalAngle(target); c.update(); anim.current = null; return; }
     const t0 = performance.now();
     const step = (now: number) => {
       const p = Math.min(1, (now - t0) / 200), e = 1 - (1 - p) ** 3;
       c.setAzimuthalAngle(from + d * e); c.update();
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) anim.current = { frame: requestAnimationFrame(step), target }; else anim.current = null;
     };
-    requestAnimationFrame(step);
+    anim.current = { frame: requestAnimationFrame(step), target };
   };
-  const rotate = (dir: -1 | 1) => { const c = controls.current; if (c) rotateTo(stepAzimuth(c.getAzimuthalAngle(), dir)); };
+  // quick repeated clicks step from the pending target, not from the angle half-way through the animation
+  const rotate = (dir: -1 | 1) => { const c = controls.current; if (c) rotateTo(stepAzimuth(anim.current?.target ?? c.getAzimuthalAngle(), dir)); };
   const zoom = (f: number) => {
     const c = controls.current; if (!c) return;
     const cam = c.object, v = cam.position.clone().sub(c.target);
@@ -147,18 +139,19 @@ export default function AvatarStage3D({ plan, manifest, heightCm, weightKg, labe
       <div className="absolute inset-0 touch-none" role="img" aria-label={label} tabIndex={0} onKeyDown={onKey}>
         <Canvas
           frameloop={probing ? 'always' : 'demand'} dpr={[1, 2]} gl={{ antialias: true, alpha: true }}
-          camera={{ fov: 35, near: 0.05, far: 20, position: [0, h * 0.55, 3.05 * k] }}
+          camera={{ fov: 35, near: 0.05, far: 20, position: [0, h * 0.5, 3.35 * k] }}
         >
-          <ContextGuard onLost={lost} />
+          <ContextGuard onLost={onLost} />
           <hemisphereLight args={[0xffffff, 0xffffff, 0.6]} />
           <directionalLight position={[-2.2, 3.5, 3]} intensity={1.6} />
           <directionalLight position={[0, 2.5, -3.5]} intensity={0.8} />
           <React.Suspense fallback={null}>
             <Avatar plan={shown} manifest={manifest} morphs={morphs} onFail={onFail} />
+            <Loaded onLoaded={loaded} />
           </React.Suspense>
-          <ContactShadows position={[0, 0, 0]} opacity={0.35} scale={2.4 * k} blur={2.5} far={1.2} color={ink} />
+          <ContactShadows position={[0, 0, 0]} opacity={0.35} scale={2.4 * k} blur={2.5} far={1.2} />
           <OrbitControls
-            ref={controls} makeDefault target={[0, h * 0.5, 0]} enablePan={false} autoRotate={false}
+            ref={controls} makeDefault target={[0, h * 0.44, 0]} enablePan={false} autoRotate={false}
             minPolarAngle={deg(CAMERA_LIMITS.minPolarDeg)} maxPolarAngle={deg(CAMERA_LIMITS.maxPolarDeg)}
             minDistance={CAMERA_LIMITS.minDistance * k} maxDistance={CAMERA_LIMITS.maxDistance * k}
           />

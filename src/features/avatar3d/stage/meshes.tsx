@@ -2,6 +2,7 @@
 // Body, cloth and shoe meshes of the 3D avatar (US-38, US-41 – US-44). Every mesh carries the same 4 morph targets.
 import * as React from 'react';
 import * as THREE from 'three';
+import { useThree } from '@react-three/fiber';
 import { useGLTF, useTexture } from '@react-three/drei';
 import { TILE_M, type Morphs } from '../morph';
 import { patternUniforms } from '../pattern';
@@ -13,6 +14,12 @@ import { makeFabric, setPattern } from './fabricMaterial';
 const url = (p: string) => `/3d/${p}`;
 /** Shoe upper finish per catalog material (the shoe's own tone/normal maps give the detail). */
 const SHOE_ROUGHNESS: Record<string, number> = { leather: 0.42, suede: 0.95, canvas: 0.85, mesh: 0.8, fabric: 0.85 };
+
+/** Frame on demand: every mount / morph / material change asks for one render (Canvas frameloop="demand"). */
+function useRedraw(deps: React.DependencyList) {
+  const invalidate = useThree((s) => s.invalidate);
+  React.useLayoutEffect(() => { invalidate(); }, deps); // eslint-disable-line react-hooks/exhaustive-deps
+}
 
 export function applyMorphs(root: THREE.Object3D, m: Morphs) {
   root.traverse((o) => {
@@ -35,6 +42,7 @@ export function Body({ file, morphs, showFeet }: { file: string; morphs: Morphs;
   // MakeHuman shoes are not shaped around the foot → the "feet" mesh is hidden while shoes are worn (US-42 AC3)
   React.useLayoutEffect(() => { scene.traverse((o) => { if (o.name.startsWith('feet')) o.visible = showFeet; }); }, [scene, showFeet]);
   React.useLayoutEffect(() => applyMorphs(scene, morphs), [scene, morphs]);
+  useRedraw([scene, morphs, showFeet]);
   return <primitive object={scene} />;
 }
 
@@ -66,6 +74,7 @@ export function Cloth({ layer, morphs, scale }: { layer: Layer3D; morphs: Morphs
   }, [obj, material, layer.order]);
   React.useLayoutEffect(() => applyMorphs(obj, morphs), [obj, morphs]);
   React.useEffect(() => () => material.dispose(), [material]);
+  useRedraw([obj, material, morphs, u.uPattern, ...u.uC1, ...u.uC2]);
   return <primitive object={obj} />;
 }
 
@@ -95,5 +104,6 @@ export function Shoe({ layer, morphs, manifest }: { layer: Layer3D; morphs: Morp
   }, [obj, mats]);
   React.useLayoutEffect(() => applyMorphs(obj, morphs), [obj, morphs]);
   React.useEffect(() => () => { mats.upper.dispose(); mats.sole.dispose(); mats.sock.dispose(); }, [mats]);
+  useRedraw([obj, mats, morphs]);
   return <primitive object={obj} />;
 }

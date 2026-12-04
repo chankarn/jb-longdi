@@ -85,3 +85,15 @@
 - [design] โหลด 3D ครั้งแรกแสดงเวที + Loading + % (ไม่โชว์ 2D ก่อน) — why: กันภาพกระพริบสลับ 2D→3D — alternatives: โชว์ 2D ระหว่างโหลด
 - [design][DEVIATION] คอมโพเนนต์ใหม่ที่ kit ไม่มี: AvatarView, AvatarStage3D, SceneControls, Missing3DBar, Outfit3DDialog (ประกอบจาก Button/InfoNote/Dialog/SegmentedControl ของ kit)
 - [design] Dialog "ดู 3D" < 640 px ใช้เต็มจอ หรือ Drawer 90vh ถ้า Dialog ของ kit ไม่มีขนาดเต็มจอ (ตัดสินตอน /dev)
+
+## Phase 2 ก้อน 4 — dev (2026-12-04)
+- [dev] Blender headless ใช้ได้กับ MPFB (ADR-P2-1 ยืนยัน) · `node scripts/run-blender.mjs` ส่ง `--repo <cwd>` ให้ทุกสคริปต์
+- [dev][DEVIATION] US-36 AC2: นับจุดทะลุเฉพาะจุดที่กล้องมุมที่แอปอนุญาต (เงย −10°…80° รอบตัว) มองเห็นได้ — why: มี 3 จุดตรงกลางเป้าที่น้ำหนัก ×2 ซึ่งต้นขาบังทุกมุม — alternatives: นับทุกจุดตามตัวอักษร (ก้อน 4 จะไม่ผ่าน)
+- [dev] เสื้อผ้า fit กับผิวที่ดันไปถึง weight_up 2 แล้วหาร morph ครึ่ง — why: แอปใช้ ×2 ที่ BMI 45 ถ้า fit ที่ ×1 แล้ว extrapolate เป้าจะทะลุ 27 มม. — alternatives: เพิ่มระยะผ้าทั้งตัว
+- [dev] รองเท้ามี `lift` ใน manifest (ยกหุ่นขึ้นตามความหนาพื้นต่อ morph +0.7 มม.) — why: พื้นรองเท้า MakeHuman ต่ำกว่าพื้นหุ่น 2–20 มม. (US-49 AC3)
+- [dev] เพิ่มรูปทรง `boxers` (slot base) แสดงเมื่อไม่ได้ใส่กางเกง — why: US-38 AC6 ต้องมีบ็อกเซอร์เทาใน 3D แต่แผนไม่มี
+- [dev][DEVIATION] ลายใช้ uv0 (เมตร box projection) ไม่มี uv1 ทุกชิ้น · กางเกงเท่านั้นมี TEXCOORD_1 (มุมรอบตัว × ความสูง) สำหรับลายกระเป๋า/ตะเข็บที่วาดเป็น SVG (`scripts/detail-textures.ts`) map เดียวต่อแบบใช้ได้ทุกทรงขา — why: ง่ายกว่า bake และไม่ต้องให้ UV ทุกทรงขาตรงกัน — alternatives: Cycles bake ต่อทรงขา · ลายตารางจึงมีรอยต่อด้านข้างตัวเหมือนตะเข็บข้าง
+- [dev] tank ใช้ ArmHole (แคปซูลรอบแกนแขน) แทนการตัดแขนทิ้ง · scoop ใช้ ry 0.12 — why: แบบเดิมมีติ่งที่หลังคอ
+- [dev] court = MakeHuman `shoes02` (หนังผูกเชือกหุ้มส้นเตี้ย) — alternatives: shoes06 (มีโลโก้คล้ายแบรนด์)
+- [dev] A4 ใช้กับลายสองสีเท่านั้น (stripe, check, print) ชิ้นสีเดียวใน 2D ยังใช้สีรอง = สีหลัก — `secondaryHex()` ใช้ร่วม 2D/3D
+- [dev] หน้า `/lab/3d` และไฟล์ spike ลบแล้ว · ไม่ใช้ demo seed (ตู้จริงมีของ) · detail normal map ไม่ได้ใช้ในเว็บ (ใช้ tone อย่างเดียว) · ลายไม่วาดบนรองเท้า

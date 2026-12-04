@@ -5,8 +5,10 @@ import type { Outfit, Slot, PatternKey, MaterialKey } from '../../contracts/modu
 
 // ---------- Data ----------
 export interface ManifestShape {
-  file?: string; slot: Slot; kind: 'shape' | 'detail'; vertices?: number; bytes?: number;
+  file?: string; slot: Slot | 'base'; kind: 'shape' | 'detail'; vertices?: number; bytes?: number;
   hidesFeet?: boolean; soleHex?: string;
+  /** shoes: how far the avatar is raised while worn (m): base + Σ influence × per-morph delta */
+  lift?: Lift;
   maps?: Record<string, { tone: string; normal: string }>;
 }
 export interface Manifest3D {
@@ -19,6 +21,7 @@ export interface Manifest3D {
   body: { file: string; vertices: number; bytes: number };
   shapes: Record<string, ManifestShape>;
 }
+export interface Lift { base: number; height_up: number; height_down: number; weight_up: number; weight_down: number }
 export type MorphName = 'height_up' | 'height_down' | 'weight_up' | 'weight_down';
 export type Morphs = Record<MorphName, number>;
 export interface Catalog3D {
@@ -26,11 +29,12 @@ export interface Catalog3D {
   fits: { key: string; asset3d: string | null; nameTh: string }[];
 }
 export interface Layer3D {
-  slot: Slot; order: number; file: string; detail?: { tone: string; normal: string };
-  primary: string; secondary: string | null; pattern: PatternKey; material: MaterialKey; soleHex?: string;
+  /** base = the grey boxers, drawn when no bottom is visible (US-38 AC6) */
+  slot: Slot | 'base'; order: number; file: string; detail?: { tone: string; normal: string };
+  primary: string; secondary: string | null; pattern: PatternKey; material: MaterialKey; soleHex?: string; label: string;
 }
 export interface Scene3DPlan {
-  body: { file: string }; layers: Layer3D[]; hideFeet: boolean;
+  body: { file: string }; layers: Layer3D[]; hideFeet: boolean; lift: Lift | null;
   missing: { slot: Slot; label: string }[]; bmiCapped: boolean;
 }
 export type AvatarMode = '2d' | '3d';
@@ -92,13 +96,25 @@ export declare function stepAzimuth(currentRad: number, dir: -1 | 1): number;
  *  @stories US-38, US-41, US-42, US-43, US-44, US-45, US-51 */
 export declare function AvatarStage3D(props: {
   plan: Scene3DPlan; manifest: Manifest3D; heightCm: number; weightKg: number;
-  onFail: (slot: Slot | 'body') => void; onSlow: () => void; label: string; probeFps: boolean;
+  onFail: (slot: Slot | 'base' | 'body') => void; onLost: () => void; onSlow: () => void; label: string; probeFps: boolean;
 }): unknown;
 /** 2D/3D switch + fallback bar; used by the dress-up page and the outfit dialog.
  *  @stories US-39, US-40 */
 export declare function AvatarView(props: {
   outfit: Outfit; catalog: Catalog3D; heightCm: number; weightKg: number; view: { mode: 'all' | 'solo'; soloSlot?: Slot }; force3D?: boolean;
 }): unknown;
+/** 2D / 3D switch: remembered choice, 3D disabled with a tooltip without WebGL2.
+ *  @stories US-39 */
+export declare function ModeSwitch(props: { className?: string }): unknown;
+/** manifest.json as React state, fetched only when 3D is wanted.
+ *  @stories US-39, US-40 */
+export declare function useManifest(enabled: boolean): { manifest: Manifest3D | null; error: boolean };
+/** Height (cm) the avatar shows at signed height influence s.
+ *  @stories US-38 */
+export declare function heightAt(heights: [number, number][], s: number): number;
+/** Secondary colour a piece shows: its own, else the primary 25 % darker for stripe/check/print (amend A4), else the primary.
+ *  @stories US-44 */
+export declare function secondaryHex(primary: string, secondary: string | null | undefined, pattern: string): string;
 /** "ดู 3D" dialog on the outfits page; releases the WebGL context on close.
  *  @stories US-50 */
 export declare function Outfit3DDialog(props: { outfitId: number; open: boolean; onClose: () => void }): unknown;

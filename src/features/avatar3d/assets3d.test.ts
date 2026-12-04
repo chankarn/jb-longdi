@@ -89,6 +89,12 @@ describe('generated 3D assets', () => {
     for (const k of chunk4) expect(ASSET_3D[k], k).toBeTruthy();
   });
 
+  test('US-36 AC3: CHECK_3D.md reports PASS and covers every shape in the manifest', () => {
+    const report = fs.readFileSync(path.resolve('docs/phase2/CHECK_3D.md'), 'utf8');
+    expect(report).toMatch(/## Result\s+PASS/);
+    for (const k of shapeFiles().map(([key]) => key)) expect(report, k).toContain(k);
+  });
+
   test('NFR: file sizes', () => {
     const m = readManifest();
     const bodySize = fs.statSync(path.join(DIR, m.body.file)).size;

@@ -106,3 +106,7 @@
 | threejs-export | ไม่จำเป็น — มี exporter + viewer ของเราเองแล้ว |
 | product-polish, crane-shot, slow-zoom, dolly-rotate, dynamic-full-loop | สำหรับวิดีโอโชว์สินค้า ไม่เกี่ยวกับตัวแอป |
 | blender-toolkit | พึ่ง plugin อีกตัว (dev-gom) ที่ไม่ได้ติดตั้ง |
+
+## ต่อเป็น Phase 2 (2026-11-29)
+
+ท่อสร้างของ spike ถูกแยกเป็นโมดูลใน `scripts/blender/` (build / check / render) และหน้า `/lab/3d` ถูกลบแล้ว · ของจริงอยู่ในหน้าแต่งตัว (สวิตช์ 2D/3D) — ดู `docs/phase2/`

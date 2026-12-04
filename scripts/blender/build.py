@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(ARGS["repo"], "scripts", "blender"))
 import lib.common, lib.cuts, lib.shell, lib.shoes, lib.body, lib.export, lib.collar  # noqa: E402
 for m in (lib.common, lib.cuts, lib.shell, lib.shoes, lib.body, lib.export, lib.collar): importlib.reload(m)  # MCP re-runs
 from lib.common import H, STATES, EXTRAP, extrapolate, PROXIES, SKIN, scene, coords, joints, arm_side, dominant_bones, vertex_normals, submesh, garment_object, mpfb_data  # noqa: E402
-from lib.cuts import SHAPES, contour_cut, deps  # noqa: E402
+from lib.cuts import SHAPES, LEG_FITS, contour_cut, deps  # noqa: E402
 from lib.shell import shell, fit_legs, smooth_points, clearance, layer_distances  # noqa: E402
 from lib import shoes as SH, body as B, export as X  # noqa: E402
 from lib.collar import fold_collar  # noqa: E402
@@ -134,7 +134,7 @@ def main(args):
     for key in wanted:
         if SHAPES[key]["method"] != "detail": continue
         style = key[len("detail-"):]
-        maps = {p: {"tone": f"details/{style}/tone.webp", "normal": f"details/{style}/normal.webp"} for p in SHAPES if p.startswith("pants-")}
+        maps = {p: {"tone": f"details/{style}/tone.webp", "normal": f"details/{style}/normal.webp"} for p in LEG_FITS}
         manifest["shapes"][key] = {"slot": "bottom", "kind": "detail", "maps": maps}
     J0 = J["base"]
     manifest["detailFrame"] = {"v": list(X.DETAIL_V), "topV": list(X.DETAIL_V_TOP), "neck": round(J0["neck"].z, 4),

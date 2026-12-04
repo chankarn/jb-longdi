@@ -39,6 +39,28 @@
       "vertices": 600,
       "bytes": 33580
     },
+    "detail-cargo": {
+      "slot": "bottom",
+      "kind": "detail",
+      "maps": {
+        "pants-skinny": {
+          "tone": "details/cargo/tone.webp",
+          "normal": "details/cargo/normal.webp"
+        },
+        "pants-slim": {
+          "tone": "details/cargo/tone.webp",
+          "normal": "details/cargo/normal.webp"
+        },
+        "pants-straight": {
+          "tone": "details/cargo/tone.webp",
+          "normal": "details/cargo/normal.webp"
+        },
+        "pants-tapered": {
+          "tone": "details/cargo/tone.webp",
+          "normal": "details/cargo/normal.webp"
+        }
+      }
+    },
     "detail-chino": {
       "slot": "bottom",
       "kind": "detail",
@@ -83,12 +105,41 @@
         }
       }
     },
+    "detail-slacks": {
+      "slot": "bottom",
+      "kind": "detail",
+      "maps": {
+        "pants-skinny": {
+          "tone": "details/slacks/tone.webp",
+          "normal": "details/slacks/normal.webp"
+        },
+        "pants-slim": {
+          "tone": "details/slacks/tone.webp",
+          "normal": "details/slacks/normal.webp"
+        },
+        "pants-straight": {
+          "tone": "details/slacks/tone.webp",
+          "normal": "details/slacks/normal.webp"
+        },
+        "pants-tapered": {
+          "tone": "details/slacks/tone.webp",
+          "normal": "details/slacks/normal.webp"
+        }
+      }
+    },
     "mockneck": {
       "file": "garments/mockneck.glb",
       "slot": "top",
       "kind": "shape",
       "vertices": 1970,
       "bytes": 106620
+    },
+    "pants-jogger": {
+      "file": "garments/pants-jogger.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 1340,
+      "bytes": 83460
     },
     "pants-skinny": {
       "file": "garments/pants-skinny.glb",
@@ -110,6 +161,13 @@
       "kind": "shape",
       "vertices": 1404,
       "bytes": 87116
+    },
+    "pants-sweat": {
+      "file": "garments/pants-sweat.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 1340,
+      "bytes": 83252
     },
     "pants-tapered": {
       "file": "garments/pants-tapered.glb",
@@ -276,5 +334,5 @@
     "crotch": 0.7638
   },
   "version": 1,
-  "generatedBy": "scripts/blender/build.py@bca22e8"
+  "generatedBy": "scripts/blender/build.py@b1d69c0"
 }

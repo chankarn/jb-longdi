@@ -25,6 +25,8 @@ def leg_target(fit, ring_r, t):
     if fit == "straight": return ring_r                  # knee width to the hem
     if fit == "slim": return 0.85 * ring_r               # never narrower than 85 % of the knee
     if fit == "tapered": return ring_r * (1 - 0.25 * t)  # knee width narrowing to 75 % at the ankle
+    if fit == "jogger": return ring_r * (1 - 0.30 * t)   # narrowing to 70 %; the cuff (fit_legs) hugs the ankle
+    if fit == "sweat": return ring_r * (1 - 0.15 * t) + 0.008  # looser jogger (hips as every pants: tops fit over them)
     raise ValueError(f"unknown fit {fit}")
 
 
@@ -57,6 +59,8 @@ def fit_legs(G, J, fit, ease=0.006, bins=24):
             want = leg_target(fit, ring[b0] * (1 - f) + ring[(b0 + 1) % bins] * f, t) + ease
             w = 1.0 if p.z <= knee.z else max(0.0, 1 - (p.z - knee.z) / (top - knee.z))
             w = w * w * (3 - 2 * w)
+            if fit in ("jogger", "sweat"):  # cuff: no push over the last ~10 cm above the ankle → cloth stays at its shell
+                c_ = max(0.0, min(1.0, (p.z - (ank.z + 0.10)) / 0.05)); w *= c_ * c_ * (3 - 2 * c_)  # distance, gathered
             L = r.length
             need = L + max(0.0, want - L) * w
             if need > L and L > 1e-6: out[i] = Vector((c.x, c.y, p.z)) + r.normalized() * need

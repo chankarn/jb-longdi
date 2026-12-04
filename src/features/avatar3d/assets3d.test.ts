@@ -64,11 +64,11 @@ describe('generated 3D assets', () => {
     }
   });
 
-  test('US-37 AC4: every detail has maps for every pants-* shape and the files exist', () => {
+  test('US-37 AC4: every detail has maps for every leg-fit shape and the files exist', () => {
     const m = readManifest() as unknown as { shapes: Record<string, { kind: string; maps?: Record<string, { tone: string; normal: string }> }> };
-    const pants = Object.keys(m.shapes).filter((k) => k.startsWith('pants-'));
+    const pants = ['skinny', 'slim', 'straight', 'tapered'].map((fit) => ASSET_3D[fit]);
     const details = Object.entries(m.shapes).filter(([, s]) => s.kind === 'detail');
-    expect(details.map(([k]) => k).sort()).toEqual(['detail-chino', 'detail-jeans']);
+    expect(details.map(([k]) => k).sort()).toEqual(['detail-cargo', 'detail-chino', 'detail-jeans', 'detail-slacks']);
     for (const [k, s] of details) {
       for (const p of pants) {
         const map = s.maps?.[p];

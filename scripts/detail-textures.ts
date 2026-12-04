@@ -30,7 +30,9 @@ function placket(f: Frame, depth: number, buttons: number) {
   return parts.join('');
 }
 
-function pants(style: 'jeans' | 'chino', f: Frame) {
+type PantsStyle = 'jeans' | 'chino' | 'slacks' | 'cargo';
+
+function pants(style: PantsStyle, f: Frame) {
   const Y = yOf(f.v);
   const band = f.waist - 0.04; // waistband bottom edge
   const both = (deg: number, fn: (s: number) => string) => fn(deg) + fn(-deg);
@@ -57,12 +59,29 @@ function pants(style: 'jeans' | 'chino', f: Frame) {
       return `<path d="${pts}" class="pk"/>` + edge(pts) + stitch(`M${X(c - w + 1.2)} ${Y(top - 0.006)} L${X(c + w - 1.2)} ${Y(top - 0.006)}`);
     }));
   } else {
-    // slanted front pockets, back welt pockets
+    // slanted front pockets (chino, slacks, cargo)
     parts.push(both(1, (s) => edge(`M${X(s * 40)} ${Y(band)} L${X(s * 84)} ${Y(band - 0.15)}`) + stitch(`M${X(s * 42.5)} ${Y(band)} L${X(s * 86)} ${Y(band - 0.145)}`)));
-    parts.push(both(1, (s) => {
-      const c = 150 * s, z = band - 0.07, w = 13;
-      return `<rect x="${X(c - w)}" y="${Y(z)}" width="${X(c + w) - X(c - w)}" height="${Y(z - 0.012) - Y(z)}" class="welt"/>`;
-    }));
+    const welt = (c: number, z: number, w: number) => `<rect x="${X(c - w)}" y="${Y(z)}" width="${X(c + w) - X(c - w)}" height="${Y(z - 0.012) - Y(z)}" class="welt"/>`;
+    if (style === 'chino') parts.push(both(1, (s) => welt(150 * s, band - 0.07, 13)));
+    if (style === 'slacks') {
+      // 2 front pleats per side, pressed crease down the front of each leg, double-welt back pockets with a button
+      parts.push(both(1, (s) => [16, 26].map((a) => edge(`M${X(s * a)} ${Y(band)} V${Y(band - 0.09)}`)).join('')));
+      // front of each leg around the body axis, measured on pants-straight (the A-pose legs part): [angle°, height m]
+      const front: [number, number][] = [[39.5, 0.7], [46.5, 0.6], [58, 0.5], [60, 0.4], [61, 0.3], [65, 0.2], [66, 0.08]];
+      parts.push(both(1, (s) => `<path d="M${front.map(([a, z]) => `${X(s * a)} ${Y(z)}`).join(' L')}" class="cr"/>`));
+      parts.push(both(1, (s) => welt(150 * s, band - 0.07, 12) + welt(150 * s, band - 0.085, 12) + `<ellipse cx="${X(150 * s)}" cy="${Y(band - 0.06)}" rx="5" ry="4.5" class="bt"/>`));
+    }
+    if (style === 'cargo') {
+      // back patch pockets with flaps; bellows pockets with a flap on the side of each thigh (±90°, crotch −5 … −25 cm)
+      const patch = (c: number, w: number, top: number, bot: number) => {
+        const box = `M${X(c - w)} ${Y(top)} V${Y(bot)} H${X(c + w)} V${Y(top)} Z`;
+        return `<path d="${box}" class="pk"/>` + edge(box) + stitch(`M${X(c - w + 1.5)} ${Y(top)} V${Y(bot) - 4} H${X(c + w - 1.5)} V${Y(top)}`)
+          + `<path d="M${X(c - w - 1)} ${Y(top + 0.012)} H${X(c + w + 1)} V${Y(top - 0.03)} H${X(c - w - 1)} Z" class="flap"/>`
+          + edge(`M${X(c - w - 1)} ${Y(top - 0.03)} H${X(c + w + 1)}`);
+      };
+      parts.push(both(1, (s) => patch(148 * s, 15, band - 0.08, band - 0.22)));
+      parts.push(both(1, (s) => patch(90 * s, 17, f.crotch - 0.05, f.crotch - 0.25))); // ±17°: wider wrapped to the back of skinny thighs
+    }
   }
   return parts.join('');
 }
@@ -71,14 +90,16 @@ function pants(style: 'jeans' | 'chino', f: Frame) {
 const DRAW: Record<string, (f: Frame) => string> = {
   jeans: (f) => pants('jeans', f),
   chino: (f) => pants('chino', f),
+  slacks: (f) => pants('slacks', f),
+  cargo: (f) => pants('cargo', f),
   henley: (f) => placket(f, 0.12, 3),
   polo: (f) => placket(f, 0.09, 2),
 };
 
 function svg(name: string, f: Frame, layer: 'tone' | 'height') {
   const css = layer === 'tone'
-    ? '.st{fill:none;stroke:#8a8a8a;stroke-width:2.2;stroke-dasharray:5 3}.ed{fill:none;stroke:#9c9c9c;stroke-width:2.5}.loop{fill:#d8d8d8;stroke:#9c9c9c;stroke-width:1.5}.pk{fill:#f2f2f2}.welt{fill:#7d7d7d}.bt{fill:#ececec;stroke:#7a7a7a;stroke-width:2}'
-    : '.st{fill:none;stroke:#fff;stroke-width:2.5;stroke-dasharray:5 3}.ed{fill:none;stroke:#fff;stroke-width:3}.loop{fill:#fff}.pk{fill:#5a5a5a}.welt{fill:#000;stroke:#fff;stroke-width:2}.bt{fill:#fff}';
+    ? '.st{fill:none;stroke:#8a8a8a;stroke-width:2.2;stroke-dasharray:5 3}.ed{fill:none;stroke:#9c9c9c;stroke-width:2.5}.loop{fill:#d8d8d8;stroke:#9c9c9c;stroke-width:1.5}.pk{fill:#f2f2f2}.welt{fill:#7d7d7d}.bt{fill:#ececec;stroke:#7a7a7a;stroke-width:2}.cr{fill:none;stroke:#c8c8c8;stroke-width:2}.flap{fill:#e2e2e2}'
+    : '.st{fill:none;stroke:#fff;stroke-width:2.5;stroke-dasharray:5 3}.ed{fill:none;stroke:#fff;stroke-width:3}.loop{fill:#fff}.pk{fill:#5a5a5a}.welt{fill:#000;stroke:#fff;stroke-width:2}.bt{fill:#fff}.cr{fill:none;stroke:#fff;stroke-width:3}.flap{fill:#9a9a9a}';
   const bg = layer === 'tone' ? '#fff' : '#000';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><style>${css}</style><rect width="100%" height="100%" fill="${bg}"/>${DRAW[name](f)}</svg>`;
 }

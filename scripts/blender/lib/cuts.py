@@ -180,6 +180,11 @@ def pants_cuts(J):
             Plane("ankle", Vector((0, 0, (J["l-ankle"].z + J["r-ankle"].z) / 2 + 0.03)), _n(0, 0, -1))]
 
 
+def jogger_cuts(J):  # cuffed hem 3 cm higher than the other pants
+    return [Plane("waist", Vector((0, 0, J["pelvis"].z + 0.07)), _n(0, 0, 1)),
+            Plane("ankle", Vector((0, 0, (J["l-ankle"].z + J["r-ankle"].z) / 2 + 0.06)), _n(0, 0, -1))]
+
+
 def boxers_cuts(J):
     """Base layer of the avatar (US-38 AC6): waistband 5 cm above the pelvis joint, legs end at 60 % up the thigh."""
     thigh = sum(J[f"{s}-knee"].z + 0.6 * (J[f"{s}-upper-leg"].z - J[f"{s}-knee"].z) for s in ("l", "r")) / 2
@@ -207,6 +212,9 @@ SHAPES = {
     "pants-slim": dict(_PANTS, fit="slim"),
     "pants-straight": dict(_PANTS, fit="straight"),
     "pants-tapered": dict(_PANTS, fit="tapered"),
+    # styles with their own leg shape (ignore the fit): cuffed above the ankle; sweatpants = looser jogger
+    "pants-jogger": dict(_PANTS, cuts=jogger_cuts, fit="jogger"),
+    "pants-sweat": dict(_PANTS, cuts=jogger_cuts, fit="sweat"),
     "tee-crew": dict(_TOP, cuts=tee_crew_cuts),
     "tee-vneck": dict(_TOP, cuts=tee_vneck_cuts),
     "tee-scoop": dict(_TOP, cuts=tee_scoop_cuts),
@@ -224,7 +232,13 @@ SHAPES = {
     # the same for every leg fit, so one map per style serves every pants-* shape
     "detail-jeans": dict(slot="bottom", kind="detail", method="detail"),
     "detail-chino": dict(slot="bottom", kind="detail", method="detail"),
+    "detail-slacks": dict(slot="bottom", kind="detail", method="detail"),
+    "detail-cargo": dict(slot="bottom", kind="detail", method="detail"),
 }
+
+
+# leg-fit shapes: the ones a detail-* style is drawn on (styles with their own leg shape, e.g. jogger, are not)
+LEG_FITS = [k for k, v in SHAPES.items() if v["slot"] == "bottom" and v.get("cuts") is pants_cuts]
 
 
 def deps(keys):
@@ -236,9 +250,9 @@ def deps(keys):
         for k in list(out):
             o = SHAPES[k].get("over")
             if o and o[0] not in out: out.add(o[0]); changed = True
-            if SHAPES[k]["method"] == "detail":  # maps reference every pants shape
-                for s, v in SHAPES.items():
-                    if s.startswith("pants-") and s not in out: out.add(s); changed = True
+            if SHAPES[k]["method"] == "detail":  # maps reference every leg-fit shape
+                for s in LEG_FITS:
+                    if s not in out: out.add(s); changed = True
             if SHAPES[k].get("over_socks"):
                 for s, v in SHAPES.items():
                     if v["method"] == "mhclo" and s not in out: out.add(s); changed = True

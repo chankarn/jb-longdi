@@ -1,6 +1,6 @@
 # Turnaround sheet per shape (US-46 AC2): 8 angles (0°, 45°, … 315°) in a 4×2 grid, 1600×900 px, of the body wearing
 # the shape (tops also wear pants-straight), garment in neutral grey. → docs/phase2/renders/<key>.png
-#   npm run 3d:render -- --only tee-crew,pants-slim [--mix heavy] [--elev 10] [--out docs/phase2/renders]
+#   npm run 3d:render -- --only tee-crew,pants-slim [--mix heavy] [--elev 10] [--leg pants-skinny] [--out docs/phase2/renders]
 import sys, os, json, math, bpy
 import numpy as np
 from mathutils import Vector
@@ -15,6 +15,7 @@ MIXES = {"base": {}, "medium": {"weight_up": 1.0}, "heavy": {"weight_up": 2.0}, 
          "thin+tall": {"weight_down": 1.0, "height_up": 0.66}}
 MIX = arg("--mix", "base")
 ELEV = float(arg("--elev", "10"))
+LEG = arg("--leg", "pants-straight")  # leg-fit shape detail styles are shown on
 TILE_W, TILE_H = 400, 450
 
 
@@ -92,13 +93,16 @@ def render_sheet(key, man):
     clear()
     load(man["body"]["file"])
     spec = man["shapes"][key]
-    if spec["kind"] == "detail":  # detail maps shown on the straight leg
-        detail_material(load(man["shapes"]["pants-straight"]["file"]), spec["maps"]["pants-straight"])
-        spec = man["shapes"]["pants-straight"]
+    if spec["kind"] == "detail":  # detail maps shown on a leg-fit shape (straight unless --leg)
+        detail_material(load(man["shapes"][LEG]["file"]), spec["maps"][LEG])
+        spec = man["shapes"][LEG]
     else:
         worn = [key] + (["pants-straight"] if spec["slot"] == "top" and "pants-straight" in man["shapes"] else [])
         if spec["slot"] in ("shoes",) and "boxers" in man["shapes"]: worn.append("boxers")
-        for i, k in enumerate(worn): grey(load(man["shapes"][k]["file"]), 0.30 if i == 0 else 0.62)  # the shape darker than its companion
+        for i, k in enumerate(worn):
+            objs = load(man["shapes"][k]["file"])
+            if i == 0 and man["shapes"][k].get("detail"): detail_material(objs, man["shapes"][k]["detail"])  # own map
+            else: grey(objs, 0.30 if i == 0 else 0.62)  # the shape darker than its companion
     for o in bpy.context.scene.objects:
         if o.name.split(".")[0] == "feet" and spec["slot"] == "shoes": o.hide_render = True
     set_mix(MIXES[MIX])
@@ -118,7 +122,7 @@ def render_sheet(key, man):
     os.remove(tmp)
     out = bpy.data.images.new(f"sheet_{key}", TILE_W * 4, TILE_H * 2, alpha=True)
     out.pixels[:] = sheet.ravel()
-    suffix = "" if MIX == "base" and ELEV == 10 else f".{MIX}.e{int(ELEV)}"
+    suffix = ("" if MIX == "base" and ELEV == 10 else f".{MIX}.e{int(ELEV)}") + ("" if LEG == "pants-straight" else f".{LEG}")
     out.filepath_raw = os.path.join(OUT, f"{key}{suffix}.png"); out.file_format = "PNG"; out.save()
     print("RENDER", out.filepath_raw)
 

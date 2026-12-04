@@ -8,6 +8,7 @@ export function useManifest(enabled: boolean): { manifest: Manifest3D | null; er
   React.useEffect(() => {
     if (!enabled || state.manifest) return;
     let live = true;
+    setState((st) => (st.error ? { manifest: null, error: false } : st)); // a new attempt clears the old error
     loadManifest().then((m) => live && setState({ manifest: m, error: false })).catch(() => live && setState({ manifest: null, error: true }));
     return () => { live = false; };
   }, [enabled, state.manifest]);

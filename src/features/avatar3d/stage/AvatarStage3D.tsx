@@ -38,16 +38,20 @@ class LayerBoundary extends React.Component<{ onError: () => void; children: Rea
 /** WebGL context: dispose on unmount (US-50 AC4), report a lost context (PRD §6). */
 function ContextGuard({ onLost }: { onLost: () => void }) {
   const gl = useThree((s) => s.gl);
+  const cb = React.useRef(onLost);
+  React.useEffect(() => { cb.current = onLost; }, [onLost]);
   React.useEffect(() => {
     const el = gl.domElement;
-    const lost = (e: Event) => { e.preventDefault(); onLost(); };
+    let leaving = false;
+    const lost = (e: Event) => { e.preventDefault(); if (!leaving) cb.current(); };
     el.addEventListener('webglcontextlost', lost);
-    return () => { el.removeEventListener('webglcontextlost', lost); gl.dispose(); gl.forceContextLoss(); };
-  }, [gl, onLost]);
+    // only on unmount: release the context (a callback change must never kill a live renderer)
+    return () => { leaving = true; el.removeEventListener('webglcontextlost', lost); gl.dispose(); gl.forceContextLoss(); };
+  }, [gl]);
   return null;
 }
 
-/** Collects frame times for 3 s, then asks the parent to fall back if the median is above 50 ms (US-39 AC3). */
+/** Mounted once the scene has loaded (loading and decoding frames would make any device look slow). Collects frame times for 3 s, then asks the parent to fall back if the median is above 50 ms (US-39 AC3). */
 function FpsProbe({ onDone }: { onDone: (slow: boolean) => void }) {
   const times = React.useRef<number[]>([]);
   const start = React.useRef<number | null>(null);
@@ -155,7 +159,7 @@ export default function AvatarStage3D({ plan, manifest, heightCm, weightKg, labe
             minPolarAngle={deg(CAMERA_LIMITS.minPolarDeg)} maxPolarAngle={deg(CAMERA_LIMITS.maxPolarDeg)}
             minDistance={CAMERA_LIMITS.minDistance * k} maxDistance={CAMERA_LIMITS.maxDistance * k}
           />
-          {probing && <FpsProbe onDone={(slow) => { setProbing(false); if (slow) onSlow(); }} />}
+          {probing && ready && <FpsProbe onDone={(slow) => { setProbing(false); if (slow) onSlow(); }} />}
         </Canvas>
       </div>
       {!ready && (

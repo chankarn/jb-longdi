@@ -31,9 +31,12 @@ export function AvatarView({ outfit, catalog, heightCm, weightKg, view, force3D,
   const { manifest, error } = useManifest(want3D);
   const [failed, setFailed] = React.useState<Partial<Record<Slot, string>>>({});
 
+  // react to the error turning on only: switching back to 3D retries (useManifest clears the old error first)
+  const want3DRef = React.useRef(want3D);
+  want3DRef.current = want3D;
   React.useEffect(() => {
-    if (error && want3D) { fallback2d(); toast.error(t('avatar3d.loadFailed')); }
-  }, [error, want3D, fallback2d, t]);
+    if (error && want3DRef.current) { fallback2d(); toast.error(t('avatar3d.loadFailed')); }
+  }, [error, fallback2d, t]);
 
   // a piece whose file failed to load counts as missing until the outfit changes that slot
   const shown: Outfit = React.useMemo(() => {

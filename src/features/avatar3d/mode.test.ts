@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { initialMode, shouldAutoFallback } from './mode';
+import { initialMode, medianFps, shouldAutoFallback } from './mode';
 
 describe('avatar mode', () => {
   test('US-39 AC2: no stored value → 3d with WebGL2, 2d without', () => {
@@ -22,5 +22,11 @@ describe('avatar mode', () => {
     expect(shouldAutoFallback([60, 61, 59], true)).toBe(false);
     expect(shouldAutoFallback([], false)).toBe(false);
     expect(shouldAutoFallback([50, 50, 50], false)).toBe(false); // > 50 ms, not ≥
+  });
+
+  test('US-51: medianFps of 16.7 ms frames ≈ 60', () => {
+    expect(medianFps(Array(60).fill(16.7))).toBeCloseTo(60, 0);
+    expect(medianFps([16.7, 16.7, 100, 16.7, 33.4])).toBeCloseTo(60, 0); // median ignores a spike
+    expect(medianFps([])).toBe(0);
   });
 });

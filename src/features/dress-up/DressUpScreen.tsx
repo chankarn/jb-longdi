@@ -132,7 +132,7 @@ export function DressUpScreen({ catalog, items, profile, loadOutfit }: {
         <AvatarView outfit={outfit} catalog={cat3d} heightCm={profile.heightCm} weightKg={profile.weightKg} view={{ mode: view, soloSlot: tab }} />
         {!ready && <span className="absolute inset-0 grid place-items-center text-sm text-ink-mute">กำลังโหลด…</span>}
         {trialPieces.length > 0 && (
-          <div className="absolute left-2 top-2 flex flex-col gap-1">
+          <div className="pointer-events-none absolute bottom-2 left-2 flex flex-col gap-1">
             {trialPieces.map((s) => <Chip key={s} className="bg-accent text-white">ทดลอง · {SLOT_LABEL[s]}</Chip>)}
           </div>
         )}
@@ -152,8 +152,8 @@ export function DressUpScreen({ catalog, items, profile, loadOutfit }: {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl text-ink">แต่งตัว</h1>
         <div className="flex flex-wrap items-center gap-3">
-          <ModeSwitch />
-          <SegmentedControl label="มุมมอง" value={view} onChange={(v) => st().setView(v)}
+          <ModeSwitch className="max-sm:h-[52px]" />
+          <SegmentedControl label="มุมมอง" value={view} onChange={(v) => st().setView(v)} className="max-sm:h-[52px]"
             options={[{ value: 'all', label: 'ทั้งชุด', icon: <Users size={14} /> }, { value: 'solo', label: 'ทีละชิ้น', icon: <User size={14} /> }]} />
           <Switch size="sm" label="โหมดทดลอง" checked={trial} onChange={(e) => st().setTrial(e.target.checked)} />
         </div>

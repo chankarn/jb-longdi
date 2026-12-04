@@ -9,7 +9,10 @@ export interface ManifestShape {
   hidesFeet?: boolean; soleHex?: string;
   /** shoes: how far the avatar is raised while worn (m): base + Σ influence × per-morph delta */
   lift?: Lift;
+  /** detail styles: tone/normal per leg-fit shape (LEG_FITS) */
   maps?: Record<string, { tone: string; normal: string }>;
+  /** a shape's own detail map in its detail UV (henley/polo placket, cargo-shorts pockets) */
+  detail?: { tone: string; normal: string };
 }
 export interface Manifest3D {
   version: 1; generatedBy: string; morphs: MorphName[];
@@ -98,6 +101,9 @@ export declare function AvatarStage3D(props: {
   plan: Scene3DPlan; manifest: Manifest3D; heightCm: number; weightKg: number;
   onFail: (slot: Slot | 'base' | 'body') => void; onLost: () => void; onSlow: () => void; label: string; probeFps: boolean;
 }): unknown;
+/** `?fps=1` readout: fps from the median of the given frame times (ms); 0 with none.
+ *  @stories US-51 */
+export declare function medianFps(frameMs: number[]): number;
 /** 2D/3D switch + fallback bar; used by the dress-up page and the outfit dialog.
  *  @stories US-39, US-40 */
 export declare function AvatarView(props: {
@@ -117,7 +123,10 @@ export declare function heightAt(heights: [number, number][], s: number): number
 export declare function secondaryHex(primary: string, secondary: string | null | undefined, pattern: string): string;
 /** "ดู 3D" dialog on the outfits page; releases the WebGL context on close.
  *  @stories US-50 */
-export declare function Outfit3DDialog(props: { outfitId: number; open: boolean; onClose: () => void }): unknown;
+export declare function Outfit3DDialog(props: {
+  open: boolean; onClose: () => void; outfitId: number; outfit: Outfit; name: string; tags: string[]; missingLabels: string[];
+  catalog: Catalog3D; profile: { heightCm: number; weightKg: number };
+}): unknown;
 
 // ---------- Offline (scripts/blender, run inside Blender) ----------
 /** build.py: body + every SHAPES entry → public/3d/*.glb + manifest.json.

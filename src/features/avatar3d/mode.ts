@@ -11,12 +11,22 @@ export function initialMode(stored: string | null, webgl2: boolean): { mode: Ava
   return { mode: stored === '2d' ? '2d' : '3d', canUse3D: true };
 }
 
+function median(v: number[]): number {
+  const s = [...v].sort((a, b) => a - b);
+  return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+}
+
 /** Median frame time over the first 3 s above 50 ms (< 20 fps), once per device. */
 export function shouldAutoFallback(frameMs: number[], alreadyAuto: boolean): boolean {
   if (alreadyAuto || !frameMs.length) return false;
-  const s = [...frameMs].sort((a, b) => a - b);
-  const mid = s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
-  return mid > 50;
+  return median(frameMs) > 50;
+}
+
+/** `?fps=1` readout (SA_BLUEPRINT §11): fps from the median frame time; 0 with no frames. */
+export function medianFps(frameMs: number[]): number {
+  if (!frameMs.length) return 0;
+  const m = median(frameMs);
+  return m > 0 ? 1000 / m : 0;
 }
 
 const read = (k: string) => { try { return window.localStorage.getItem(k); } catch { return null; } };

@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import type { Slot } from '@/features/match/types';
 import { CAMERA_LIMITS, stepAzimuth } from '../camera';
 import { heightAt, morphInfluences, type Morphs } from '../morph';
-import { shouldAutoFallback } from '../mode';
+import { medianFps, shouldAutoFallback } from '../mode';
 import type { Manifest3D } from '../manifest';
 import type { Scene3DPlan } from '../scene';
 import { Body, Cloth, Shoe } from './meshes';
@@ -66,6 +66,19 @@ function FpsProbe({ onDone }: { onDone: (slow: boolean) => void }) {
   return null;
 }
 
+/** `?fps=1` (SA_BLUEPRINT §11): median fps of the last 60 frames, reported once a second. */
+function FpsMeter({ onFps }: { onFps: (fps: number) => void }) {
+  const times = React.useRef<number[]>([]);
+  const last = React.useRef(0);
+  useFrame((_, delta) => {
+    times.current.push(delta * 1000);
+    if (times.current.length > 60) times.current.shift();
+    const now = performance.now();
+    if (now - last.current >= 1000) { last.current = now; onFps(Math.round(medianFps(times.current))); }
+  });
+  return null;
+}
+
 /** Mounted inside the Suspense boundary: runs once everything above it has loaded. */
 function Loaded({ onLoaded }: { onLoaded: () => void }) {
   const invalidate = useThree((s) => s.invalidate);
@@ -103,6 +116,8 @@ export default function AvatarStage3D({ plan, manifest, heightCm, weightKg, labe
   const [ready, setReady] = React.useState(false);
   const loaded = React.useCallback(() => setReady(true), []);
   const [probing, setProbing] = React.useState(probeFps);
+  const [showFps] = React.useState(() => new URLSearchParams(window.location.search).get('fps') === '1');
+  const [fps, setFps] = React.useState<number | null>(null);
   const controls = React.useRef<OrbitControlsImpl | null>(null);
   const reduce = React.useSyncExternalStore(
     (cb) => { const m = window.matchMedia('(prefers-reduced-motion: reduce)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); },
@@ -142,7 +157,7 @@ export default function AvatarStage3D({ plan, manifest, heightCm, weightKg, labe
     <div className={cn('relative h-full w-full', className)}>
       <div className="absolute inset-0 touch-none" role="img" aria-label={label} tabIndex={0} onKeyDown={onKey}>
         <Canvas
-          frameloop={probing ? 'always' : 'demand'} dpr={[1, 2]} gl={{ antialias: true, alpha: true }}
+          frameloop={probing || showFps ? 'always' : 'demand'} dpr={[1, 2]} gl={{ antialias: true, alpha: true }}
           camera={{ fov: 35, near: 0.05, far: 20, position: [0, h * 0.5, 3.35 * k] }}
         >
           <ContextGuard onLost={onLost} />
@@ -159,6 +174,7 @@ export default function AvatarStage3D({ plan, manifest, heightCm, weightKg, labe
             minPolarAngle={deg(CAMERA_LIMITS.minPolarDeg)} maxPolarAngle={deg(CAMERA_LIMITS.maxPolarDeg)}
             minDistance={CAMERA_LIMITS.minDistance * k} maxDistance={CAMERA_LIMITS.maxDistance * k}
           />
+          {showFps && <FpsMeter onFps={setFps} />}
           {probing && ready && <FpsProbe onDone={(slow) => { setProbing(false); if (slow) onSlow(); }} />}
         </Canvas>
       </div>
@@ -168,6 +184,7 @@ export default function AvatarStage3D({ plan, manifest, heightCm, weightKg, labe
           <span>{t('avatar3d.loading', { pct: Math.round(progress) })}</span>
         </div>
       )}
+      {showFps && fps !== null && <p className="pointer-events-none absolute left-2 top-2 text-xs text-ink-mute" aria-hidden>{fps} fps</p>}
       {ready && (active || switching) && <Loader size={18} className="pointer-events-none absolute right-3 top-3" label={t('common.loading')} />}
       <div className="absolute bottom-2 right-2 flex gap-1">
         {([['rotateLeft', RotateCcw, () => rotate(-1)], ['front', UserRound, () => rotateTo(0)], ['rotateRight', RotateCw, () => rotate(1)]] as const).map(([key, Icon, fn]) => (

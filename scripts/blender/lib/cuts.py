@@ -149,6 +149,32 @@ def tank_cuts(J):
     return [_hem(J), neck, _head(J), *(ArmHole(f"arm-{s}", J[f"{s}-shoulder"] + back, _past_fingers(J, s)) for s in ("l", "r"))]
 
 
+class ChinPlane(Plane):
+    """Top edge of a high neck: keeps the body below a plane that is `drop` below the neck joint at the front of the
+    throat and rises 0.54 m per m towards the back (MPFB base male: chin underside ≈ joint +1 cm at the front, back of
+    the neck free up to ≈ joint +5.5 cm). Replaces NeckHole + _head."""
+    def __init__(self, J, drop):
+        nk = J["neck"]
+        super().__init__("chin", Vector((nk.x, nk.y - 0.073, nk.z - drop)), _n(0, -0.54, 1))
+
+
+def _long_sleeves(J):
+    out = []
+    for s in ("l", "r"):
+        el, hd = J[f"{s}-elbow"], J[f"{s}-hand"]
+        axis = (hd - el).normalized()
+        out.append(Plane(f"sleeve-{s}", hd - axis * 0.02, axis, s))  # cuff 2 cm above the wrist joint
+    return out
+
+
+def turtleneck_cuts(J):
+    return [_hem(J), ChinPlane(J, 0.005), *_long_sleeves(J)]
+
+
+def mockneck_cuts(J):  # half the height of the turtleneck collar, short sleeves
+    return [_hem(J), ChinPlane(J, 0.03), *_sleeves(J, 0.45)]
+
+
 def pants_cuts(J):
     return [Plane("waist", Vector((0, 0, J["pelvis"].z + 0.07)), _n(0, 0, 1)),
             Plane("ankle", Vector((0, 0, (J["l-ankle"].z + J["r-ankle"].z) / 2 + 0.03)), _n(0, 0, -1))]
@@ -191,6 +217,9 @@ SHAPES = {
     # polo: crew neckline + a folded collar mesh (lib/collar.py) open at the front over the 2-button placket
     "polo-short": dict(_TOP, cuts=tee_crew_cuts, detail="polo", collar=_POLO_COLLAR),
     "polo-long": dict(_TOP, cuts=tee_longsleeve_cuts, detail="polo", collar=_POLO_COLLAR),
+    # high necks: the body cut under the chin (ChinPlane); the check also looks for fabric inside the head
+    "turtleneck": dict(_TOP, cuts=turtleneck_cuts),
+    "mockneck": dict(_TOP, cuts=mockneck_cuts),
     # pocket/seam maps drawn in the pants detail UV (TEXCOORD_1) by scripts/build-material-textures.ts; the hip area is
     # the same for every leg fit, so one map per style serves every pants-* shape
     "detail-jeans": dict(slot="bottom", kind="detail", method="detail"),

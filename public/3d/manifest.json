@@ -83,6 +83,13 @@
         }
       }
     },
+    "mockneck": {
+      "file": "garments/mockneck.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 1970,
+      "bytes": 106620
+    },
     "pants-skinny": {
       "file": "garments/pants-skinny.glb",
       "slot": "bottom",
@@ -226,6 +233,13 @@
       "kind": "shape",
       "vertices": 1880,
       "bytes": 102108
+    },
+    "turtleneck": {
+      "file": "garments/turtleneck.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 2691,
+      "bytes": 151500
     }
   },
   "shoeTextures": {
@@ -262,5 +276,5 @@
     "crotch": 0.7638
   },
   "version": 1,
-  "generatedBy": "scripts/blender/build.py@2af70eb"
+  "generatedBy": "scripts/blender/build.py@bca22e8"
 }

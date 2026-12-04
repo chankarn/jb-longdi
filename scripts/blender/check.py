@@ -87,6 +87,28 @@ def pokes(inner, outer, z_range=None, scene_tree=None):
     return bad, round(worst * 1000, 1), where
 
 
+def inside_head(garment, body, neck_z):
+    """Garment points above the neck that sit inside the head / chin (US-47 AC3): a ray straight up from the point
+    crosses the body surface an odd number of times AND the point is behind the nearest body face (parity alone
+    flagged points 13–18 mm outside the neck: rays grazing edges). Returns (count, worst depth mm, where)."""
+    bv, bp, _, _ = evaluated(body); tree = BVHTree.FromPolygons(bv, bp)
+    gv = evaluated(garment)[0]
+    up = Vector((0, 0, 1))
+    bad, worst, where = 0, 0.0, None
+    for p in gv:
+        if p.z <= neck_z: continue
+        hits, q = 0, p.copy()
+        while True:
+            h = tree.ray_cast(q, up, 1.0)
+            if h[0] is None: break
+            hits += 1; q = h[0] + up * 1e-5
+        loc, n, _, d = tree.find_nearest(p)
+        if hits % 2 and loc is not None and (p - loc).dot(n) < 0:
+            bad += 1
+            if d > worst: worst, where = d, tuple(round(c, 3) for c in p)
+    return bad, round(worst * 1000, 1), where
+
+
 def sole_min_z(o):
     v, polys, _, mats = evaluated(o)
     idx = [i for i, s in enumerate(o.material_slots) if s.material and s.material.name.split(".")[0].endswith("_sole")]
@@ -112,7 +134,7 @@ def main():
     by_slot = lambda slot: {k: o for k, (sl, o) in shapes.items() if sl == slot}
     bottoms, tops, shoes, base = by_slot("bottom"), by_slot("top"), by_slot("shoes"), by_slot("base")
 
-    rows, fails = {}, []
+    rows, fails, crown0 = {}, [], None
     def rec(pair, mix, res):
         rows.setdefault(pair, {})[mix] = res
         if res[0] > 0: fails.append(f"{pair} @ {mix}: {res[0]} pts (worst {res[1]} mm at {res[2]})")
@@ -131,6 +153,9 @@ def main():
                 hem = min(v.z for v in evaluated(t)[0])
                 rec(f"{bk} → {tk}", mix_name, pokes(b, t, (hem + 0.01, 10.0), tree_of(body, b, t)))
         for k, o in tops.items(): rec(f"skin → {k}", mix_name, pokes(body, o, scene_tree=tree_of(body, o)))
+        crown = max(v.z for v in evaluated(body)[0]); crown0 = crown0 or crown  # MIXES starts with base
+        neck_z = man["detailFrame"]["neck"] * crown / crown0  # base-state neck joint, scaled with the height
+        for k, o in tops.items(): rec(f"{k} in head", mix_name, inside_head(o, body, neck_z))
         for k, c in collars.items():  # collar clear of the neck and not sunk into its own shirt (US-47 AC2)
             t = shapes[k][1]
             rec(f"skin → {k}_collar", mix_name, pokes(body, c, scene_tree=tree_of(body, t, c)))

@@ -37,7 +37,7 @@
       "slot": "base",
       "kind": "shape",
       "vertices": 600,
-      "bytes": 55176
+      "bytes": 33580
     },
     "detail-chino": {
       "slot": "bottom",
@@ -88,28 +88,50 @@
       "slot": "bottom",
       "kind": "shape",
       "vertices": 1404,
-      "bytes": 136716
+      "bytes": 87656
     },
     "pants-slim": {
       "file": "garments/pants-slim.glb",
       "slot": "bottom",
       "kind": "shape",
       "vertices": 1404,
-      "bytes": 137504
+      "bytes": 87784
     },
     "pants-straight": {
       "file": "garments/pants-straight.glb",
       "slot": "bottom",
       "kind": "shape",
       "vertices": 1404,
-      "bytes": 136628
+      "bytes": 87116
     },
     "pants-tapered": {
       "file": "garments/pants-tapered.glb",
       "slot": "bottom",
       "kind": "shape",
       "vertices": 1404,
-      "bytes": 136812
+      "bytes": 87244
+    },
+    "polo-long": {
+      "file": "garments/polo-long.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 2790,
+      "bytes": 162032,
+      "detail": {
+        "tone": "details/polo/tone.webp",
+        "normal": "details/polo/normal.webp"
+      }
+    },
+    "polo-short": {
+      "file": "garments/polo-short.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 2144,
+      "bytes": 120744,
+      "detail": {
+        "tone": "details/polo/tone.webp",
+        "normal": "details/polo/normal.webp"
+      }
     },
     "shoe-canvas-low": {
       "file": "shoes/shoe-canvas-low.glb",
@@ -164,35 +186,46 @@
       "slot": "top",
       "kind": "shape",
       "vertices": 1538,
-      "bytes": 128316
+      "bytes": 80364
     },
     "tee-crew": {
       "file": "garments/tee-crew.glb",
       "slot": "top",
       "kind": "shape",
       "vertices": 1929,
-      "bytes": 166972
+      "bytes": 104668
+    },
+    "tee-henley": {
+      "file": "garments/tee-henley.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 1929,
+      "bytes": 104672,
+      "detail": {
+        "tone": "details/henley/tone.webp",
+        "normal": "details/henley/normal.webp"
+      }
     },
     "tee-longsleeve": {
       "file": "garments/tee-longsleeve.glb",
       "slot": "top",
       "kind": "shape",
       "vertices": 2575,
-      "bytes": 232116
+      "bytes": 145972
     },
     "tee-scoop": {
       "file": "garments/tee-scoop.glb",
       "slot": "top",
       "kind": "shape",
       "vertices": 1832,
-      "bytes": 158320
+      "bytes": 99224
     },
     "tee-vneck": {
       "file": "garments/tee-vneck.glb",
       "slot": "top",
       "kind": "shape",
       "vertices": 1880,
-      "bytes": 163012
+      "bytes": 102108
     }
   },
   "shoeTextures": {
@@ -229,5 +262,5 @@
     "crotch": 0.7638
   },
   "version": 1,
-  "generatedBy": "scripts/blender/build.py@b8a9a80"
+  "generatedBy": "scripts/blender/build.py@2af70eb"
 }

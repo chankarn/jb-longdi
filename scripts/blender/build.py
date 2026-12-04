@@ -16,12 +16,13 @@ def parse_args(argv):
 
 ARGS = parse_args(globals().get("ARGV") or (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []))
 sys.path.insert(0, os.path.join(ARGS["repo"], "scripts", "blender"))
-import lib.common, lib.cuts, lib.shell, lib.shoes, lib.body, lib.export  # noqa: E402
-for m in (lib.common, lib.cuts, lib.shell, lib.shoes, lib.body, lib.export): importlib.reload(m)  # MCP re-runs
+import lib.common, lib.cuts, lib.shell, lib.shoes, lib.body, lib.export, lib.collar  # noqa: E402
+for m in (lib.common, lib.cuts, lib.shell, lib.shoes, lib.body, lib.export, lib.collar): importlib.reload(m)  # MCP re-runs
 from lib.common import H, STATES, EXTRAP, extrapolate, PROXIES, SKIN, scene, coords, joints, arm_side, dominant_bones, vertex_normals, submesh, garment_object, mpfb_data  # noqa: E402
 from lib.cuts import SHAPES, contour_cut, deps  # noqa: E402
 from lib.shell import shell, fit_legs, smooth_points, clearance, layer_distances  # noqa: E402
 from lib import shoes as SH, body as B, export as X  # noqa: E402
+from lib.collar import fold_collar  # noqa: E402
 
 
 def main(args):
@@ -114,13 +115,18 @@ def main(args):
                     if d < want: G[k][i] = G[k][i] + N[k][i] * (want - d)
             layer_dist.setdefault(key, {})[k] = layer_distances(points, dist)
         if key in wanted:
-            ob = garment_object(key, faces, {k: [b + (g - b) / EXTRAP.get(k, 1.0) for b, g in zip(G["base"], G[k])] for k in G})
-            X.world_uv(ob)
-            if cfg["slot"] in ("bottom", "top"):
-                X.detail_uv(ob, J["base"]["pelvis"].y, X.DETAIL_V_TOP if cfg["slot"] == "top" else None)
+            unext = lambda G_: {k: [b + (g - b) / EXTRAP.get(k, 1.0) for b, g in zip(G_["base"], G_[k])] for k in G_}
+            objs = [garment_object(key, faces, unext(G))]
+            if cfg.get("collar"):  # folded collar: second mesh of the same file, same material (US-47 AC2)
+                CP, CF = fold_collar(G, faces, **cfg["collar"])
+                objs.append(garment_object(f"{key}_collar", CF, unext(CP)))
+            for ob in objs:
+                X.world_uv(ob)
+                if cfg["slot"] in ("bottom", "top"):
+                    X.detail_uv(ob, J["base"]["pelvis"].y, X.DETAIL_V_TOP if cfg["slot"] == "top" else None)
             f = f"garments/{key}.glb"
-            manifest["shapes"][key] = {"file": f, "slot": cfg["slot"], "kind": "shape", "vertices": len(ob.data.vertices),
-                                       "bytes": X.export_glb([ob], os.path.join(out, f))}
+            manifest["shapes"][key] = {"file": f, "slot": cfg["slot"], "kind": "shape", "vertices": sum(len(o.data.vertices) for o in objs),
+                                       "bytes": X.export_glb(objs, os.path.join(out, f), morph_normals=False)}
             if cfg.get("detail"):  # the shape's own map (scripts/detail-textures.ts draws details/<name>/)
                 d = cfg["detail"]
                 manifest["shapes"][key]["detail"] = {"tone": f"details/{d}/tone.webp", "normal": f"details/{d}/normal.webp"}

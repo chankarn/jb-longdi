@@ -101,11 +101,14 @@ def main():
     body = body_parts["body"]
     feet = body_parts.get("feet")
     if feet: feet.hide_viewport = True  # hidden in the app while shoes are worn
-    shapes = {}
+    shapes, collars = {}, {}
     for k, s in man["shapes"].items():
         if s["kind"] != "shape": continue
         objs = load(s["file"])
-        shapes[k] = (s["slot"], objs[0])
+        main_obj = next(o for o in objs if not o.name.split(".")[0].endswith("_collar"))
+        shapes[k] = (s["slot"], main_obj)
+        for o in objs:
+            if o is not main_obj: collars[k] = o
     by_slot = lambda slot: {k: o for k, (sl, o) in shapes.items() if sl == slot}
     bottoms, tops, shoes, base = by_slot("bottom"), by_slot("top"), by_slot("shoes"), by_slot("base")
 
@@ -128,6 +131,10 @@ def main():
                 hem = min(v.z for v in evaluated(t)[0])
                 rec(f"{bk} → {tk}", mix_name, pokes(b, t, (hem + 0.01, 10.0), tree_of(body, b, t)))
         for k, o in tops.items(): rec(f"skin → {k}", mix_name, pokes(body, o, scene_tree=tree_of(body, o)))
+        for k, c in collars.items():  # collar clear of the neck and not sunk into its own shirt (US-47 AC2)
+            t = shapes[k][1]
+            rec(f"skin → {k}_collar", mix_name, pokes(body, c, scene_tree=tree_of(body, t, c)))
+            rec(f"{k} → {k}_collar", mix_name, pokes(t, c, scene_tree=tree_of(body, t, c)))
         for tk, t in tops.items():
             hem = min(v.z for v in evaluated(t)[0])
             for bk, b in bottoms.items():

@@ -169,6 +169,7 @@ _PANTS = dict(slot="bottom", kind="shape", method="shell", cuts=pants_cuts, offs
               min_skin=0.009, over=None, bridge=0.05, over_socks=True)
 _TOP = dict(slot="top", kind="shape", method="shell", offset=0.012, smooth=20, no_arms=False, min_skin=0.014,
             over=("pants-skinny", 0.010), bridge=0.04)  # fitted over the skinny pants: all fits share the waist/hip
+_POLO_COLLAR = dict(stand=0.012, fall=0.035, gap=0.004, split_front=0.02, point=0.6)
 SHAPES = {
     "shoe-canvas-low": dict(slot="shoes", kind="shape", method="mhclo", src="shoes05", sole_h=0.022, sole_hex="#F2F0EA"),
     "shoe-court": dict(slot="shoes", kind="shape", method="mhclo", src="shoes02", sole_h=0.02, sole_hex="#EDEAE4"),
@@ -185,6 +186,11 @@ SHAPES = {
     "tee-scoop": dict(_TOP, cuts=tee_scoop_cuts),
     "tee-longsleeve": dict(_TOP, cuts=tee_longsleeve_cuts),
     "tank": dict(_TOP, cuts=tank_cuts),
+    # henley = crew + placket/buttons drawn in its own detail map (scripts/detail-textures.ts)
+    "tee-henley": dict(_TOP, cuts=tee_crew_cuts, detail="henley"),
+    # polo: crew neckline + a folded collar mesh (lib/collar.py) open at the front over the 2-button placket
+    "polo-short": dict(_TOP, cuts=tee_crew_cuts, detail="polo", collar=_POLO_COLLAR),
+    "polo-long": dict(_TOP, cuts=tee_longsleeve_cuts, detail="polo", collar=_POLO_COLLAR),
     # pocket/seam maps drawn in the pants detail UV (TEXCOORD_1) by scripts/build-material-textures.ts; the hip area is
     # the same for every leg fit, so one map per style serves every pants-* shape
     "detail-jeans": dict(slot="bottom", kind="detail", method="detail"),

@@ -58,7 +58,9 @@ def proxy_texture(proxy_obj):
     return None
 
 
-def export_glb(objs, path):
+def export_glb(objs, path, morph_normals=True):
+    """morph_normals=False (garments): the morphs grow the cloth radially / stretch it vertically, which barely turns its
+    normals, and dropping the NORMAL targets saves ~⅓ of the file (polo-long was over the 250 KB NFR)."""
     for sc in bpy.data.scenes:  # selection is per view layer: clear it everywhere, not only in this scene
         for vl in sc.view_layers:
             for o in sc.objects:
@@ -73,7 +75,7 @@ def export_glb(objs, path):
                 if n.type == "TEX_IMAGE" and n.image and max(n.image.size) > 1024:
                     w, h = n.image.size; f = 1024 / max(w, h); n.image.scale(int(w * f), int(h * f))
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_apply=False,
-                              export_morph=True, export_morph_normal=True, export_skins=False, export_animations=False,
+                              export_morph=True, export_morph_normal=morph_normals, export_skins=False, export_animations=False,
                               export_materials="EXPORT", export_yup=True, export_extras=True,
                               export_image_format="WEBP", export_image_quality=80,
                               export_meshopt_compression_enable=True, export_meshopt_extension="EXT_meshopt_compression")

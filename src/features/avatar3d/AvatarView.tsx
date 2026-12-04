@@ -63,6 +63,12 @@ export function AvatarView({ outfit, catalog, heightCm, weightKg, view, force3D,
   const onLost = React.useCallback(() => { fallback2d(); toast.error(t('avatar3d.contextLost')); }, [fallback2d, t]);
   const onSlow = React.useCallback(() => { markSlow(); toast.info(t('avatar3d.slow')); }, [markSlow, t]);
 
+  // what the 3D scene actually shows (hidden / failed pieces left out) for its aria-label
+  const visibleOutfit: Outfit = React.useMemo(() => {
+    const o: Outfit = {};
+    for (const s of ['top', 'outer', 'bottom', 'shoes'] as Slot[]) if (shown[s] && plan?.layers.some((l) => l.slot === s)) o[s] = shown[s];
+    return o;
+  }, [shown, plan]);
   const show3D = want3D && !!manifest && !!plan && (missing.length === 0 || ignoreMissing);
   const bar = want3D && manifest && missing.length > 0 && (
     <Missing3DBar names={missing.map((m) => m.label)} hiding={ignoreMissing} onToggle={() => setIgnoreMissing(!ignoreMissing)}
@@ -73,7 +79,7 @@ export function AvatarView({ outfit, catalog, heightCm, weightKg, view, force3D,
       {bar /* in the flow above the scene: never covers the head */}
       <div className="relative min-h-0 flex-1">
       {show3D ? (
-        <AvatarStage3D plan={plan} manifest={manifest} heightCm={heightCm} weightKg={weightKg} label={sceneLabel(outfit, lang)}
+        <AvatarStage3D plan={plan} manifest={manifest} heightCm={heightCm} weightKg={weightKg} label={sceneLabel(visibleOutfit, lang)}
           onFail={onFail} onLost={onLost} onSlow={onSlow} probeFps={!auto && !force3D} />
       ) : want3D && !manifest && !error ? null : (
         <Avatar outfit={outfit} heightCm={heightCm} weightKg={weightKg} view={view} className="mx-auto" />

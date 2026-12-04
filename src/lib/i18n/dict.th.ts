@@ -816,6 +816,8 @@ export const th = {
   'avatar3d.rotateRight': "หมุนขวา",
   'avatar3d.front': "มุมหน้า",
   'avatar3d.badge2d': "2D",
+  'avatar3d.show2dMode': "แสดงแบบ 2D",
+  'avatar3d.show3dMode': "แสดงแบบ 3D",
 } as const;
 
 export type DictKey = keyof typeof th;

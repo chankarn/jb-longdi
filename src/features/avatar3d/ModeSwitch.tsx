@@ -12,8 +12,8 @@ export function ModeSwitch({ className }: { className?: string }) {
   const control = (
     <SegmentedControl<AvatarMode> label={t('avatar3d.modeLabel')} value={mode} onChange={setMode} disabled={!hydrated} className={className}
       options={[
-        { value: '2d', label: t('avatar3d.mode2d'), icon: <Square size={14} /> },
-        { value: '3d', label: t('avatar3d.mode3d'), icon: <Box size={14} />, disabled: !canUse3D },
+        { value: '2d', label: t('avatar3d.mode2d'), icon: <Square size={14} />, 'aria-label': t('avatar3d.show2dMode') },
+        { value: '3d', label: t('avatar3d.mode3d'), icon: <Box size={14} />, disabled: !canUse3D, 'aria-label': t('avatar3d.show3dMode') },
       ]} />
   );
   return hydrated && !canUse3D ? <Tooltip content={t('avatar3d.noWebgl')}><span>{control}</span></Tooltip> : control;

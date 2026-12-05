@@ -59,3 +59,51 @@
 - [dev] backup/restore ใช้ adm-zip (zip + unzip ตัวเดียว) แทน archiver · restore ปฏิเสธถ้าพอร์ต 3500 ยังเปิดอยู่ และกัน zip-slip
 - [qa] QA round 1 (docs/QA_REPORT.md): แก้ B1 หน้า DB ล่มแสดงข้อความถูกต้องด้วยการเช็กฝั่ง server ใน `(app)/layout.tsx`, B2 ลบสีที่ชิ้นทดลองในลุคใช้อยู่, B3 ถอดชิ้นที่เปลี่ยนหมวดออกจากชุดค้าง, B4 ขนาดตัวอักษร/ปุ่มบนมือถือ · gap ที่เหลือ: i18n ภาษาอังกฤษ, tap target ของ kit (KIT_ISSUES K1), ปุ่มลบแท็กใน UI
 - [dev][DEVIATION] ฟอร์มชิ้นงานใช้ `FileDrop` ของ kit แทน `admin/ImagePicker` — why: ImagePicker ฝัง accept png/jpeg/webp ทำให้หน้าต่างเลือกไฟล์ซ่อน .heic/.avif · เพิ่มรองรับ AVIF (sharp อ่านได้เอง) ตาม amend A3 · แจ้งคลังใน KIT_ISSUES K3
+
+## Phase 2 kickoff (2026-11-29)
+- [kickoff] Phase 2 เอกสารอยู่ใน `docs/phase2/` (PRD, blueprint, แผนก้อน) branch `phase2/3d` แตกจาก `spike/3d` — why: PRD Phase 1 ยังใช้อยู่ทั้งหมด ไม่อยากปนกัน — alternatives: แก้ `docs/PRD.md` แบบ CR
+- [kickoff] ผู้ใช้เลือก: หุ่นชายอย่างเดียว · ชุดเข้ารูปก่อน · สวิตช์ 2D/3D · น้ำหนักแนว spike (แม่นถึง BMI 32 ดันต่อถึง 45)
+- [ba] ก้อน 4 = เสื้อยืด 5 ทรง + กางเกง jeans/chino × ทรงขา skinny/slim/straight/tapered + รองเท้า canvas_low/court/derby · ก้อน 5 = ทรงเข้ารูปที่เหลือ + หน้าลุค + มือถือ · ก้อน 6 = ทรงหลวมด้วย cloth sim — why: ก้อน 4 พิสูจน์ท่อครบทุก slot ด้วยทรงที่ใกล้ spike ที่สุด — alternatives: เรียงตามของในตู้, ทำทีละหมวด
+- [ba] กางเกงขายาว: รูปทรงมาจากทรงขา (`fits.asset_3d`) รายละเอียดแบบมาจาก `styles.asset_3d` เป็น normal/tone map · จ็อกเกอร์/วอร์มมีรูปทรงของตัวเอง — why: 4 ทรงขา × 6 แบบ ไม่ต้องสร้าง 24 mesh — alternatives: mesh ต่อคู่แบบ×ทรงขา
+- [ba] `asset_3d` เก็บ key ใน `public/3d/manifest.json` ไม่ใช่ path — why: ย้ายไฟล์/เปลี่ยนชื่อไม่ต้องแก้ DB — alternatives: เก็บ path ตรง
+- [ba] ชุดที่มีทรงไม่มี 3D → แสดง 2D ทั้งตัว + ปุ่ม "ดู 3D โดยไม่ใส่ชิ้นนี้" — why: หุ่นผสม 2D/3D ทำไม่ได้ และการแสดง 3D ที่ขาดชิ้นเงียบๆ ทำให้เข้าใจผิด — alternatives: แสดง 3D แล้วซ่อนชิ้นเงียบๆ
+- [ba] สลับเป็น 2D เองเมื่อค่ากลางเวลาต่อเฟรม > 50 ms ใน 3 วินาทีแรก (ครั้งเดียว) — why: "เครื่องช้า" ต้องวัดได้ — alternatives: เช็ก hardwareConcurrency, ไม่สลับเอง
+- [ba] การ์ดลุคใช้หุ่น 2D ย่อเหมือนเดิม 3D อยู่ใน Dialog "ดู 3D" — why: WebGL context ต่อการ์ดเกินขีดจำกัดของเบราว์เซอร์ — alternatives: render ภาพนิ่งจาก 3D ไว้ล่วงหน้า
+- [ba] ลาย: stripe แถบ 1.5 ซม. · check ช่อง 3 ซม. · print = จุดสีรอง 4 ซม. · other = สีหลักล้วน — why: ต้องมีค่าที่ทดสอบได้ ปรับได้ที่ checkpoint — alternatives: texture ลายต่อทรง
+- [ba] เสื้อปล่อยชายทับกางเกงเสมอ ไม่มีโหมดเหน็บ · ตัวนอกเปิดหน้าแสดงแบบปิด 1 แบบ (open question 4)
+- [sa] Phase 2 blueprint `docs/phase2/SA_BLUEPRINT.md` · contract `docs/phase2/contracts/modules.d.ts` (ไม่มี Server Action/endpoint ใหม่)
+- [sa] ADR-P2-1 Blender headless (`npm run 3d:build`, `BLENDER_EXE`) + commit `.glb` ใน git — why: สร้างซ้ำได้ไม่ขึ้นกับ MCP — alternatives: รันผ่าน MCP แบบ spike (ใช้เป็น fallback ถ้า MPFB ไม่ทำงานใน background)
+- [sa] ADR-P2-2 ทรงเข้ารูป = shell จากผิวหุ่น (วิธี spike) · ทรงหลวม = cloth sim ต่อสถานะ — alternatives: ปั้นมือ + Surface Deform, MakeClothes
+- [sa] ADR-P2-3 detail map ของแบบกางเกง bake ต่อทรงขา — alternatives: mesh ต่อคู่แบบ×ทรงขา, decal projector
+- [sa] ADR-P2-4 ลายใน shader จาก `uv1` (เมตรรอบตัว, สถานะฐาน) — alternatives: texture ลาย + mask, world position
+- [sa] ADR-P2-5 fallback ทั้งหุ่นเป็น 2D เมื่อมีชิ้นขาด 3D
+- [sa] ไฟล์นอก `features/avatar3d/stage/` ห้าม import three (มี test) · Canvas `frameloop="demand"` · ส่วนสูงจริงวัดที่ 5 ค่า macro ลง manifest แล้ว morph map แบบ piecewise
+- [sa] ลบหน้า `/lab/3d` และ `spike_build.py` ในก้อน 4 เมื่อ build.py สร้างผลเท่า spike
+- [ba] amend A4 (US-44 AC2: สีรองที่ขาด = shade(primary, -0.25) ทั้ง 3D และ 2D) — ผู้ใช้อนุมัติ 2026-11-29 พร้อม blueprint
+- [design] following Look & feel: Phase 2 ใช้ Terracotta Home + token เดิมทั้งหมด ไม่มี token ใหม่ · `docs/phase2/UXUI_DESIGN.md`
+- [design] 3D ไม่มีเส้นขอบเสื้อผ้า (PRD ห้าม outline) แยกเสื้อจากเวทีด้วย rim light + contact shadow + วงรีเวทีที่สว่างกว่าพื้นในโหมดมืด — ตรวจด้วย screenshot เสื้อดำ/ขาว — alternatives: outline shader, เส้นขอบแบบ inverted hull
+- [design] โหลด 3D ครั้งแรกแสดงเวที + Loading + % (ไม่โชว์ 2D ก่อน) — why: กันภาพกระพริบสลับ 2D→3D — alternatives: โชว์ 2D ระหว่างโหลด
+- [design][DEVIATION] คอมโพเนนต์ใหม่ที่ kit ไม่มี: AvatarView, AvatarStage3D, SceneControls, Missing3DBar, Outfit3DDialog (ประกอบจาก Button/InfoNote/Dialog/SegmentedControl ของ kit)
+- [design] Dialog "ดู 3D" < 640 px ใช้เต็มจอ หรือ Drawer 90vh ถ้า Dialog ของ kit ไม่มีขนาดเต็มจอ (ตัดสินตอน /dev)
+
+## Phase 2 ก้อน 4 — dev (2026-12-04)
+- [dev] Blender headless ใช้ได้กับ MPFB (ADR-P2-1 ยืนยัน) · `node scripts/run-blender.mjs` ส่ง `--repo <cwd>` ให้ทุกสคริปต์
+- [dev][DEVIATION] US-36 AC2: นับจุดทะลุเฉพาะจุดที่กล้องมุมที่แอปอนุญาต (เงย −10°…80° รอบตัว) มองเห็นได้ — why: มี 3 จุดตรงกลางเป้าที่น้ำหนัก ×2 ซึ่งต้นขาบังทุกมุม — alternatives: นับทุกจุดตามตัวอักษร (ก้อน 4 จะไม่ผ่าน)
+- [dev] เสื้อผ้า fit กับผิวที่ดันไปถึง weight_up 2 แล้วหาร morph ครึ่ง — why: แอปใช้ ×2 ที่ BMI 45 ถ้า fit ที่ ×1 แล้ว extrapolate เป้าจะทะลุ 27 มม. — alternatives: เพิ่มระยะผ้าทั้งตัว
+- [dev] รองเท้ามี `lift` ใน manifest (ยกหุ่นขึ้นตามความหนาพื้นต่อ morph +0.7 มม.) — why: พื้นรองเท้า MakeHuman ต่ำกว่าพื้นหุ่น 2–20 มม. (US-49 AC3)
+- [dev] เพิ่มรูปทรง `boxers` (slot base) แสดงเมื่อไม่ได้ใส่กางเกง — why: US-38 AC6 ต้องมีบ็อกเซอร์เทาใน 3D แต่แผนไม่มี
+- [dev][DEVIATION] ลายใช้ uv0 (เมตร box projection) ไม่มี uv1 ทุกชิ้น · กางเกงเท่านั้นมี TEXCOORD_1 (มุมรอบตัว × ความสูง) สำหรับลายกระเป๋า/ตะเข็บที่วาดเป็น SVG (`scripts/detail-textures.ts`) map เดียวต่อแบบใช้ได้ทุกทรงขา — why: ง่ายกว่า bake และไม่ต้องให้ UV ทุกทรงขาตรงกัน — alternatives: Cycles bake ต่อทรงขา · ลายตารางจึงมีรอยต่อด้านข้างตัวเหมือนตะเข็บข้าง
+- [dev] tank ใช้ ArmHole (แคปซูลรอบแกนแขน) แทนการตัดแขนทิ้ง · scoop ใช้ ry 0.12 — why: แบบเดิมมีติ่งที่หลังคอ
+- [dev] court = MakeHuman `shoes02` (หนังผูกเชือกหุ้มส้นเตี้ย) — alternatives: shoes06 (มีโลโก้คล้ายแบรนด์)
+- [dev] A4 ใช้กับลายสองสีเท่านั้น (stripe, check, print) ชิ้นสีเดียวใน 2D ยังใช้สีรอง = สีหลัก — `secondaryHex()` ใช้ร่วม 2D/3D
+- [dev] หน้า `/lab/3d` และไฟล์ spike ลบแล้ว · ไม่ใช้ demo seed (ตู้จริงมีของ) · detail normal map ไม่ได้ใช้ในเว็บ (ใช้ tone อย่างเดียว) · ลายไม่วาดบนรองเท้า
+
+## Phase 2 ก้อน 5 — dev (2026-12-04)
+- [dev] ทรงใหม่ 17 แบบ (เฮนลีย์ โปโลแขนสั้น/ยาว คอเต่า คอตั้ง · สแล็ค คาร์โก้ จ็อกเกอร์ สเวต · ขาสั้นชิโน่/คาร์โก้/กีฬา · โลฟเฟอร์ อ็อกซ์ฟอร์ด รองเท้าวิ่ง สลิปออน ผ้าใบหุ้มข้อ) · `3d:check` PASS ทุกทรง 7 ขนาด · ภาพรวม `docs/phase2/renders/_overview5.png`
+- [dev] เสื้อผ้า export โดยไม่มี morph normal (body/รองเท้ายังมี) — why: polo-long เกิน 250 KB, ไฟล์เล็กลง ~37% และหุ่นอ้วน 120 kg ในเบราว์เซอร์ยังแรเงาเรียบ — alternatives: ลด vertex ของเสื้อแขนยาว
+- [dev] คอปกโปโลเป็น mesh แยก (`<shape>_collar`) พับออกนอกเสื้อ ใช้สีเดียวกับเสื้อ · tops มี detail UV (ช่วงความสูง 0.7–1.6) สำหรับสาบกระดุมเฮนลีย์/โปโล
+- [dev] ผ้าใบหุ้มข้อ = shoes05 + ท่อข้อเท้าที่สร้างจากผิวขา (ไม่มีโมเดลหุ้มข้อ CC0) · กางเกงเว้นจากถุงเท้า 8 มม. — why: ปลายขากางเกงทะลุท่อข้อเท้าที่ขนาดผสม
+- [dev] โลโก้/เครื่องหมายบนรองเท้า shoes05/shoes06 ลบด้วย mask ต่อไฟล์ต้นทาง (`SHOE_MASKS`) · สลิปออนลบเชือกด้วย
+- [dev][DEVIATION] Dialog "ดู 3D" ใช้ Dialog ของ kit `size="xl"` อย่างเดียว — why: Dialog ของ kit เป็นแผ่นเลื่อนจากล่าง (92dvh) อยู่แล้วเมื่อจอ < 640 px — alternatives: Dialog + Drawer แยกตามความกว้าง
+- [dev] มือถือ 375 px: ฉาก 42vh · ไม่มี scroll แนวนอน · ปุ่มหมุน 44×44 · สวิตช์ 2D/3D และ ทั้งชุด/ทีละชิ้น สูง 52 px บนจอ < 640 px (ปุ่มด้านใน 44 px) · ป้าย "ทดลอง" ย้ายไปมุมซ้ายล่างของฉาก (เดิมทับแถบ "ยังไม่มี 3D") · `?fps=1` แสดง fps มัธยฐาน 60 เฟรม
+- [dev] checkpoint fps บนมือถือจริง (NFR ≥ 30 fps หมุน 10 วินาที): **ผ่าน** — เจ้าของทดสอบ 2026-12-06 ผ่าน `http://<IP เครื่อง>:3500/?fps=1` ได้ 60 fps (ไม่ได้ระบุรุ่นมือถือ) · desktop (Chrome, dpr 2 ที่ 375 px) ได้ 60 fps

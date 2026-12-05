@@ -57,3 +57,6 @@ docs/pipeline/node_modules
 
 # 3D source textures (downloaded by npm run materials:fetch)
 /art/materials/*/
+
+# python bytecode (Blender scripts)
+__pycache__/

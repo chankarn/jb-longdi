@@ -1,0 +1,467 @@
+{
+  "morphs": [
+    "height_down",
+    "height_up",
+    "weight_down",
+    "weight_up"
+  ],
+  "heights": [
+    [
+      -1.0,
+      127.3
+    ],
+    [
+      -0.5,
+      145.08
+    ],
+    [
+      0.0,
+      162.87
+    ],
+    [
+      0.5,
+      197.95
+    ],
+    [
+      1.0,
+      233.04
+    ]
+  ],
+  "girth": {
+    "up": 1.0086,
+    "down": 0.9974
+  },
+  "shapes": {
+    "boxers": {
+      "file": "garments/boxers.glb",
+      "slot": "base",
+      "kind": "shape",
+      "vertices": 600,
+      "bytes": 33580
+    },
+    "detail-cargo": {
+      "slot": "bottom",
+      "kind": "detail",
+      "maps": {
+        "pants-skinny": {
+          "tone": "details/cargo/tone.webp",
+          "normal": "details/cargo/normal.webp"
+        },
+        "pants-slim": {
+          "tone": "details/cargo/tone.webp",
+          "normal": "details/cargo/normal.webp"
+        },
+        "pants-straight": {
+          "tone": "details/cargo/tone.webp",
+          "normal": "details/cargo/normal.webp"
+        },
+        "pants-tapered": {
+          "tone": "details/cargo/tone.webp",
+          "normal": "details/cargo/normal.webp"
+        }
+      }
+    },
+    "detail-chino": {
+      "slot": "bottom",
+      "kind": "detail",
+      "maps": {
+        "pants-skinny": {
+          "tone": "details/chino/tone.webp",
+          "normal": "details/chino/normal.webp"
+        },
+        "pants-slim": {
+          "tone": "details/chino/tone.webp",
+          "normal": "details/chino/normal.webp"
+        },
+        "pants-straight": {
+          "tone": "details/chino/tone.webp",
+          "normal": "details/chino/normal.webp"
+        },
+        "pants-tapered": {
+          "tone": "details/chino/tone.webp",
+          "normal": "details/chino/normal.webp"
+        }
+      }
+    },
+    "detail-jeans": {
+      "slot": "bottom",
+      "kind": "detail",
+      "maps": {
+        "pants-skinny": {
+          "tone": "details/jeans/tone.webp",
+          "normal": "details/jeans/normal.webp"
+        },
+        "pants-slim": {
+          "tone": "details/jeans/tone.webp",
+          "normal": "details/jeans/normal.webp"
+        },
+        "pants-straight": {
+          "tone": "details/jeans/tone.webp",
+          "normal": "details/jeans/normal.webp"
+        },
+        "pants-tapered": {
+          "tone": "details/jeans/tone.webp",
+          "normal": "details/jeans/normal.webp"
+        }
+      }
+    },
+    "detail-slacks": {
+      "slot": "bottom",
+      "kind": "detail",
+      "maps": {
+        "pants-skinny": {
+          "tone": "details/slacks/tone.webp",
+          "normal": "details/slacks/normal.webp"
+        },
+        "pants-slim": {
+          "tone": "details/slacks/tone.webp",
+          "normal": "details/slacks/normal.webp"
+        },
+        "pants-straight": {
+          "tone": "details/slacks/tone.webp",
+          "normal": "details/slacks/normal.webp"
+        },
+        "pants-tapered": {
+          "tone": "details/slacks/tone.webp",
+          "normal": "details/slacks/normal.webp"
+        }
+      }
+    },
+    "mockneck": {
+      "file": "garments/mockneck.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 1970,
+      "bytes": 106620
+    },
+    "pants-jogger": {
+      "file": "garments/pants-jogger.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 1340,
+      "bytes": 83576
+    },
+    "pants-skinny": {
+      "file": "garments/pants-skinny.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 1404,
+      "bytes": 87768
+    },
+    "pants-slim": {
+      "file": "garments/pants-slim.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 1404,
+      "bytes": 87908
+    },
+    "pants-straight": {
+      "file": "garments/pants-straight.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 1404,
+      "bytes": 87108
+    },
+    "pants-sweat": {
+      "file": "garments/pants-sweat.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 1340,
+      "bytes": 82892
+    },
+    "pants-tapered": {
+      "file": "garments/pants-tapered.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 1404,
+      "bytes": 87344
+    },
+    "polo-long": {
+      "file": "garments/polo-long.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 2790,
+      "bytes": 162032,
+      "detail": {
+        "tone": "details/polo/tone.webp",
+        "normal": "details/polo/normal.webp"
+      }
+    },
+    "polo-short": {
+      "file": "garments/polo-short.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 2144,
+      "bytes": 120744,
+      "detail": {
+        "tone": "details/polo/tone.webp",
+        "normal": "details/polo/normal.webp"
+      }
+    },
+    "shoe-canvas-high": {
+      "file": "shoes/shoe-canvas-high.glb",
+      "slot": "shoes",
+      "kind": "shape",
+      "vertices": 1892,
+      "bytes": 160252,
+      "hidesFeet": true,
+      "soleHex": "#F2F0EA",
+      "lift": {
+        "base": 0.01633,
+        "height_down": -0.00169,
+        "height_up": 0.00748,
+        "weight_down": -0.001,
+        "weight_up": -0.00092
+      }
+    },
+    "shoe-canvas-low": {
+      "file": "shoes/shoe-canvas-low.glb",
+      "slot": "shoes",
+      "kind": "shape",
+      "vertices": 1594,
+      "bytes": 135396,
+      "hidesFeet": true,
+      "soleHex": "#F2F0EA",
+      "lift": {
+        "base": 0.01633,
+        "height_down": -0.00169,
+        "height_up": 0.00748,
+        "weight_down": -0.001,
+        "weight_up": -0.00092
+      }
+    },
+    "shoe-court": {
+      "file": "shoes/shoe-court.glb",
+      "slot": "shoes",
+      "kind": "shape",
+      "vertices": 1594,
+      "bytes": 135956,
+      "hidesFeet": true,
+      "soleHex": "#EDEAE4",
+      "lift": {
+        "base": 0.01633,
+        "height_down": -0.00169,
+        "height_up": 0.00748,
+        "weight_down": -0.001,
+        "weight_up": -0.00092
+      }
+    },
+    "shoe-derby": {
+      "file": "shoes/shoe-derby.glb",
+      "slot": "shoes",
+      "kind": "shape",
+      "vertices": 1722,
+      "bytes": 161856,
+      "hidesFeet": true,
+      "soleHex": "#2B2420",
+      "lift": {
+        "base": 0.00337,
+        "height_down": -0.00026,
+        "height_up": 0.0016,
+        "weight_down": -0.00084,
+        "weight_up": -0.00058
+      }
+    },
+    "shoe-loafer": {
+      "file": "shoes/shoe-loafer.glb",
+      "slot": "shoes",
+      "kind": "shape",
+      "vertices": 2222,
+      "bytes": 203068,
+      "hidesFeet": true,
+      "soleHex": "#2B2420",
+      "lift": {
+        "base": 0.02391,
+        "height_down": -0.00281,
+        "height_up": 0.01103,
+        "weight_down": -0.00021,
+        "weight_up": -0.00097
+      }
+    },
+    "shoe-oxford": {
+      "file": "shoes/shoe-oxford.glb",
+      "slot": "shoes",
+      "kind": "shape",
+      "vertices": 1722,
+      "bytes": 161864,
+      "hidesFeet": true,
+      "soleHex": "#1E1A17",
+      "lift": {
+        "base": 0.00337,
+        "height_down": -0.00026,
+        "height_up": 0.0016,
+        "weight_down": -0.00084,
+        "weight_up": -0.00058
+      }
+    },
+    "shoe-running": {
+      "file": "shoes/shoe-running.glb",
+      "slot": "shoes",
+      "kind": "shape",
+      "vertices": 1594,
+      "bytes": 135460,
+      "hidesFeet": true,
+      "soleHex": "#F4F4F2",
+      "lift": {
+        "base": 0.01633,
+        "height_down": -0.00169,
+        "height_up": 0.00748,
+        "weight_down": -0.001,
+        "weight_up": -0.00092
+      }
+    },
+    "shoe-slipon": {
+      "file": "shoes/shoe-slipon.glb",
+      "slot": "shoes",
+      "kind": "shape",
+      "vertices": 1594,
+      "bytes": 135376,
+      "hidesFeet": true,
+      "soleHex": "#F2F0EA",
+      "lift": {
+        "base": 0.01633,
+        "height_down": -0.00169,
+        "height_up": 0.00748,
+        "weight_down": -0.001,
+        "weight_up": -0.00092
+      }
+    },
+    "shorts-cargo": {
+      "file": "garments/shorts-cargo.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 886,
+      "bytes": 55692,
+      "detail": {
+        "tone": "details/shorts-cargo/tone.webp",
+        "normal": "details/shorts-cargo/normal.webp"
+      }
+    },
+    "shorts-chino": {
+      "file": "garments/shorts-chino.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 806,
+      "bytes": 50668,
+      "detail": {
+        "tone": "details/chino/tone.webp",
+        "normal": "details/chino/normal.webp"
+      }
+    },
+    "shorts-sport": {
+      "file": "garments/shorts-sport.glb",
+      "slot": "bottom",
+      "kind": "shape",
+      "vertices": 734,
+      "bytes": 46612
+    },
+    "tank": {
+      "file": "garments/tank.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 1538,
+      "bytes": 80364
+    },
+    "tee-crew": {
+      "file": "garments/tee-crew.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 1929,
+      "bytes": 104668
+    },
+    "tee-henley": {
+      "file": "garments/tee-henley.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 1929,
+      "bytes": 104672,
+      "detail": {
+        "tone": "details/henley/tone.webp",
+        "normal": "details/henley/normal.webp"
+      }
+    },
+    "tee-longsleeve": {
+      "file": "garments/tee-longsleeve.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 2575,
+      "bytes": 145972
+    },
+    "tee-scoop": {
+      "file": "garments/tee-scoop.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 1832,
+      "bytes": 99224
+    },
+    "tee-vneck": {
+      "file": "garments/tee-vneck.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 1880,
+      "bytes": 102108
+    },
+    "turtleneck": {
+      "file": "garments/turtleneck.glb",
+      "slot": "top",
+      "kind": "shape",
+      "vertices": 2691,
+      "bytes": 151500
+    }
+  },
+  "shoeTextures": {
+    "shoe-canvas-high": {
+      "diffuse": "clothes/shoes05/shoes05_diffuse.png",
+      "normal": null
+    },
+    "shoe-canvas-low": {
+      "diffuse": "clothes/shoes05/shoes05_diffuse.png",
+      "normal": null
+    },
+    "shoe-court": {
+      "diffuse": "clothes/shoes02/shoes02_diffuse.png",
+      "normal": null
+    },
+    "shoe-derby": {
+      "diffuse": "clothes/shoes01/shoes01_diffuse.png",
+      "normal": "clothes/shoes01/shoes01_normal.png"
+    },
+    "shoe-loafer": {
+      "diffuse": "clothes/shoes03/shoes03_diffuse.png",
+      "normal": null
+    },
+    "shoe-oxford": {
+      "diffuse": "clothes/shoes04/shoes04_diffuse.png",
+      "normal": "clothes/shoes04/shoes04_normal.png"
+    },
+    "shoe-running": {
+      "diffuse": "clothes/shoes06/shoes06_diffuse.png",
+      "normal": null
+    },
+    "shoe-slipon": {
+      "diffuse": "clothes/shoes05/shoes05_diffuse.png",
+      "normal": null
+    }
+  },
+  "body": {
+    "file": "body.glb",
+    "vertices": 15645,
+    "bytes": 1320444
+  },
+  "detailFrame": {
+    "v": [
+      0.0,
+      1.2
+    ],
+    "topV": [
+      0.7,
+      1.6
+    ],
+    "neck": 1.3856,
+    "waist": 0.9272,
+    "pelvis": 0.8572,
+    "crotch": 0.7638
+  },
+  "version": 1,
+  "generatedBy": "scripts/blender/build.py@122d2a2"
+}

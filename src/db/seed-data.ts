@@ -147,3 +147,21 @@ export const COLORS = [
 ] as const;
 
 export const DEFAULT_PROFILE = { displayName: 'เจ้าของ', heightCm: 175, weightKg: 70 } as const;
+
+/** 3D shape per style / fit key → a key in public/3d/manifest.json (US-37). Only shapes that pass
+ *  `npm run 3d:check` are listed (US-36 AC4); styles not listed fall back to the 2D avatar. */
+export const ASSET_3D: Record<string, string> = {
+  // tops
+  tshirt_crew: 'tee-crew', tshirt_vneck: 'tee-vneck', tshirt_scoop: 'tee-scoop', tshirt_longsleeve: 'tee-longsleeve', tank: 'tank',
+  tshirt_henley: 'tee-henley', turtleneck: 'turtleneck', mockneck: 'mockneck',
+  polo_short: 'polo-short', polo_long: 'polo-long', polo_knit: 'polo-short', // a knit polo has the same shape (the material differs)
+  // long pants: style = detail map, fit = leg shape · jogger / sweatpants: own leg shape (fit ignored)
+  jeans: 'detail-jeans', chino: 'detail-chino', slacks_pleated: 'detail-slacks', cargo: 'detail-cargo',
+  jogger: 'pants-jogger', sweatpants: 'pants-sweat',
+  skinny: 'pants-skinny', slim: 'pants-slim', straight: 'pants-straight', tapered: 'pants-tapered',
+  // shorts: own shape per style
+  shorts_chino: 'shorts-chino', shorts_cargo: 'shorts-cargo', shorts_sport: 'shorts-sport',
+  // shoes
+  canvas_low: 'shoe-canvas-low', court: 'shoe-court', derby: 'shoe-derby',
+  canvas_high: 'shoe-canvas-high', slipon: 'shoe-slipon', running: 'shoe-running', loafer: 'shoe-loafer', oxford_shoe: 'shoe-oxford',
+};

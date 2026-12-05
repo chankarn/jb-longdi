@@ -13,7 +13,8 @@ import { InfoNote } from '@/components/admin/kit';
 import { useShortcut } from '@/components/Kbd';
 import { confirmDialog, toast } from '@/components/feedback';
 import { cn } from '@/lib/utils';
-import { Avatar } from '@/features/avatar/Avatar';
+import { useT } from '@/lib/i18n/client';
+import { AvatarView, ModeSwitch, toCatalog3D, toScene3D, useAvatarMode, useManifest } from '@/features/avatar3d';
 import { Swatch } from '@/features/avatar/Swatch';
 import { MatchPanel } from '@/features/match/MatchPanel';
 import { SLOT_ORDER, type Slot } from '@/features/match/types';
@@ -22,7 +23,7 @@ import type { Catalog } from '@/server/services/catalog';
 import type { ItemView } from '@/server/services/items';
 import type { OutfitView } from '@/server/services/outfits';
 import { dressUpStore, samePiece, useDressUp, type SlotPiece } from './store';
-import { resolveOutfit } from './resolve';
+import { resolveOutfit, resolvePiece } from './resolve';
 import { pickRandomOutfit } from './random';
 import { TrialPicker } from './TrialPicker';
 import { SaveOutfitDialog } from './SaveOutfitDialog';
@@ -33,6 +34,7 @@ export function DressUpScreen({ catalog, items, profile, loadOutfit }: {
   catalog: Catalog; items: ItemView[]; profile: { heightCm: number; weightKg: number }; loadOutfit: OutfitView | null;
 }) {
   const router = useRouter();
+  const t = useT();
   const [ready, setReady] = React.useState(false);
   const [tab, setTab] = React.useState<Slot>('top');
   const [trialStyle, setTrialStyle] = React.useState<number | null>(null);
@@ -67,6 +69,21 @@ export function DressUpScreen({ catalog, items, profile, loadOutfit }: {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const outfit = React.useMemo(() => resolveOutfit(slots, items, catalog), [slots, items, catalog]);
+  // 3D: catalog view, manifest, and which cards only exist in 2D (US-40 AC4)
+  const cat3d = React.useMemo(() => toCatalog3D(catalog), [catalog]);
+  const mode3d = useAvatarMode((m) => m.hydrated && m.canUse3D && m.mode === '3d');
+  const { manifest } = useManifest(mode3d);
+  const itemMap = React.useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
+  const only2D = (slot: Slot, sp: SlotPiece) => {
+    if (!mode3d || !manifest) return false;
+    const p = resolvePiece(slot, sp, itemMap, catalog);
+    return !!p && toScene3D({ [slot]: p }, cat3d, manifest, { mode: 'all' }, { ignoreMissing: false, heightCm: 175, weightKg: 70 }).missing.length > 0;
+  };
+  const styleOnly2D = (styleKey: string) => {
+    if (!mode3d || !manifest) return false;
+    const k = cat3d.styles.find((x) => x.key === styleKey)?.asset3d;
+    return !k || !manifest.shapes[k];
+  };
   const bySlot = React.useMemo(() => {
     const m: Record<Slot, ItemView[]> = { top: [], outer: [], bottom: [], shoes: [] };
     for (const i of items) m[i.categoryKey as Slot]?.push(i);
@@ -112,10 +129,10 @@ export function DressUpScreen({ catalog, items, profile, loadOutfit }: {
     <div className="relative flex flex-col items-center">
       {view === 'solo' && <p className="mb-1 text-sm text-ink-mute">กำลังดู: {SLOT_LABEL[tab]}</p>}
       <div className="relative h-[min(55vh,480px)] w-full rounded-[50%/40%] bg-brand-50 lg:h-[min(70vh,640px)]">
-        <Avatar outfit={outfit} heightCm={profile.heightCm} weightKg={profile.weightKg} view={{ mode: view, soloSlot: tab }} className="mx-auto" />
+        <AvatarView outfit={outfit} catalog={cat3d} heightCm={profile.heightCm} weightKg={profile.weightKg} view={{ mode: view, soloSlot: tab }} />
         {!ready && <span className="absolute inset-0 grid place-items-center text-sm text-ink-mute">กำลังโหลด…</span>}
         {trialPieces.length > 0 && (
-          <div className="absolute left-2 top-2 flex flex-col gap-1">
+          <div className="pointer-events-none absolute bottom-2 left-2 flex flex-col gap-1">
             {trialPieces.map((s) => <Chip key={s} className="bg-accent text-white">ทดลอง · {SLOT_LABEL[s]}</Chip>)}
           </div>
         )}
@@ -135,7 +152,8 @@ export function DressUpScreen({ catalog, items, profile, loadOutfit }: {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl text-ink">แต่งตัว</h1>
         <div className="flex flex-wrap items-center gap-3">
-          <SegmentedControl label="มุมมอง" value={view} onChange={(v) => st().setView(v)}
+          <ModeSwitch className="max-sm:h-[52px]" />
+          <SegmentedControl label="มุมมอง" value={view} onChange={(v) => st().setView(v)} className="max-sm:h-[52px]"
             options={[{ value: 'all', label: 'ทั้งชุด', icon: <Users size={14} /> }, { value: 'solo', label: 'ทีละชิ้น', icon: <User size={14} /> }]} />
           <Switch size="sm" label="โหมดทดลอง" checked={trial} onChange={(e) => st().setTrial(e.target.checked)} />
         </div>
@@ -185,6 +203,7 @@ export function DressUpScreen({ catalog, items, profile, loadOutfit }: {
                           : <Swatch primary={it.color.hex} secondary={it.secondary?.hex} pattern={it.pattern} material={it.material} label={it.color.nameTh} />}
                       </span>
                       <span className="block truncate text-xs font-medium text-ink">{it.name || it.styleNameTh}</span>
+                      {only2D(tab, piece) && <span className="absolute left-1 top-1 rounded-md bg-surface/90 px-1.5 py-0.5 text-[11px] font-semibold text-ink-soft">{t('avatar3d.badge2d')}</span>}
                       {on && <Check aria-hidden size={14} strokeWidth={3} className="absolute right-1 top-1 rounded-full bg-brand-600 p-0.5 text-white" />}
                     </Button>
                   );
@@ -201,7 +220,7 @@ export function DressUpScreen({ catalog, items, profile, loadOutfit }: {
                   <div className="flex flex-wrap gap-1.5">
                     {list.map((s) => {
                       const on = current?.kind === 'preview' && current.styleId === s.id;
-                      return <Button key={s.id} size="sm" variant={on ? 'primary' : 'outline'} onClick={() => setTrialStyle(s.id)}>{s.nameTh}</Button>;
+                      return <Button key={s.id} size="sm" variant={on ? 'primary' : 'outline'} onClick={() => setTrialStyle(s.id)}>{s.nameTh}{styleOnly2D(s.key) && <span className="rounded bg-ink/10 px-1 text-[11px]">{t('avatar3d.badge2d')}</span>}</Button>;
                     })}
                   </div>
                 </div>

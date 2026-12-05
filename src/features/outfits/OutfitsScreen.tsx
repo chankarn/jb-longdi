@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Trash2, TriangleAlert, Wand2 } from 'lucide-react';
+import { Box, Trash2, TriangleAlert, Wand2 } from 'lucide-react';
 import { Button, Chip } from '@/components/ui';
 import { AdminPageHeader, FilterSelect } from '@/components/admin/kit';
 import { RowMenu } from '@/components/admin/RowMenu';
@@ -12,7 +12,10 @@ import { Carousel } from '@/components/Carousel';
 import { confirmDialog, toast } from '@/components/feedback';
 import { formatDate } from '@/lib/utils';
 import { Avatar } from '@/features/avatar/Avatar';
+import { toCatalog3D } from '@/features/avatar3d';
 import { resolveOutfit } from '@/features/dress-up/resolve';
+import { useT } from '@/lib/i18n/client';
+import { Outfit3DDialog } from './Outfit3DDialog';
 import { deleteOutfitAction } from '@/server/actions/outfits';
 import type { Catalog } from '@/server/services/catalog';
 import type { ItemView } from '@/server/services/items';
@@ -23,7 +26,14 @@ export function OutfitsScreen({ outfits, total, tags, tag, catalog, items, profi
 }) {
   const router = useRouter();
   const path = usePathname();
+  const t = useT();
   const itemMap = React.useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
+  const cat3d = React.useMemo(() => toCatalog3D(catalog), [catalog]);
+  const [view3d, setView3d] = React.useState<OutfitView | null>(null);
+  const view3dOutfit = React.useMemo(() => (view3d ? resolveOutfit(view3d.slots, itemMap, catalog) : null), [view3d, itemMap, catalog]);
+  const view3dButton = (o: OutfitView, className?: string) => (
+    <Button size="sm" variant="outline" className={className} onClick={() => setView3d(o)} aria-label={`${t('outfits.view3d')} ${o.name}`}><Box size={14} /> {t('outfits.view3d')}</Button>
+  );
 
   async function remove(o: OutfitView) {
     if (!(await confirmDialog(`ลบลุค ${o.name}?`, { danger: true, description: 'ชิ้นงานในตู้ไม่ถูกลบ', confirmLabel: 'ลบลุค' }))) return;
@@ -51,10 +61,13 @@ export function OutfitsScreen({ outfits, total, tags, tag, catalog, items, profi
             <h2 className="font-display text-base text-ink">แก้ไขล่าสุด</h2>
             <Carousel label="ลุคที่แก้ไขล่าสุด" perView={{ 0: 2, 768: 3, 1280: 5 }} arrows dots={false}>
               {outfits.slice(0, 6).map((o) => (
-                <Link key={o.id} href={`/?outfit=${o.id}`} className="block rounded-card bg-brand-50 p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" aria-label={`แต่งต่อ ${o.name}`}>
-                  <span className="block h-40"><Avatar outfit={resolveOutfit(o.slots, itemMap, catalog)} heightCm={profile.heightCm} weightKg={profile.weightKg} size="thumb" className="mx-auto" label={`ลุค ${o.name}`} /></span>
-                  <span className="block truncate pt-1 text-center text-sm text-ink">{o.name}</span>
-                </Link>
+                <div key={o.id} className="rounded-card bg-brand-50 p-2">
+                  <Link href={`/?outfit=${o.id}`} className="block rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" aria-label={`แต่งต่อ ${o.name}`}>
+                    <span className="block h-40"><Avatar outfit={resolveOutfit(o.slots, itemMap, catalog)} heightCm={profile.heightCm} weightKg={profile.weightKg} size="thumb" className="mx-auto" label={`ลุค ${o.name}`} /></span>
+                    <span className="block truncate pt-1 text-center text-sm text-ink">{o.name}</span>
+                  </Link>
+                  {view3dButton(o, 'mt-1 w-full')}
+                </div>
               ))}
             </Carousel>
           </section>
@@ -78,13 +91,20 @@ export function OutfitsScreen({ outfits, total, tags, tag, catalog, items, profi
                   {o.missing.map((m) => <p key={m.slot} className="text-xs text-warn-700">{m.label} ถูกลบไปแล้ว</p>)}
                   {o.tags.length > 0 && <div className="flex flex-wrap gap-1">{o.tags.map((t) => <Chip key={t} tone="mute">{t}</Chip>)}</div>}
                   <p className="text-xs text-ink-mute">แก้ไข {formatDate(o.updatedAt)}</p>
-                  <Link href={`/?outfit=${o.id}`} className="mt-auto"><Button size="sm" className="w-full"><Wand2 size={14} /> แต่งต่อ</Button></Link>
+                  <div className="mt-auto grid gap-1.5 sm:grid-cols-2 sm:gap-2">
+                    {view3dButton(o, 'w-full')}
+                    <Link href={`/?outfit=${o.id}`}><Button size="sm" className="w-full"><Wand2 size={14} /> แต่งต่อ</Button></Link>
+                  </div>
                 </div>
               </li>
             );
           })}
         </ul>
         </>
+      )}
+      {view3d && view3dOutfit && (
+        <Outfit3DDialog open onClose={() => setView3d(null)} outfitId={view3d.id} outfit={view3dOutfit} name={view3d.name}
+          tags={view3d.tags} missingLabels={view3d.missing.map((m) => m.label)} catalog={cat3d} profile={profile} />
       )}
     </div>
   );

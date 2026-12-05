@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import type { Outfit, Slot } from '@/features/match/types';
 import { AVATAR_REGISTRY } from './generated/registry';
 import { bodyScale, figureTransform, regionTransforms, VIEW } from './bodyScale';
-import { resolveLayers } from './layers';
+import { resolveLayers, pieceVars } from './layers';
 import { SwatchDefs } from './Swatch';
 
 const has = (k: string) => k in AVATAR_REGISTRY;
@@ -68,7 +68,7 @@ ${['stripe', 'check', 'print', 'other'].map((k) => `.${uid} .pat-${k} .fill-prim
       <g transform={figureTransform(scale)}>
         {layers.map((l) => {
           const p = l.piece;
-          const vars = p ? ({ '--c-primary': p.primary.hex, '--c-secondary': (p.secondary ?? p.primary).hex } as React.CSSProperties) : undefined;
+          const vars = p ? (pieceVars(p) as React.CSSProperties) : undefined;
           const markup = l.assetKeys.map((k) => inject(AVATAR_REGISTRY[k] ?? '', transforms)).join('');
           const key = `${l.slot}:${l.assetKeys.join('+')}:${p?.primary.hex ?? ''}:${p?.secondary?.hex ?? ''}:${p?.material ?? ''}:${p?.pattern ?? ''}`;
           return (

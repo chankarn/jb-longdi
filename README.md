@@ -43,6 +43,7 @@ npm run dev
 | `npm run backup` | สร้าง `backups/longdi-YYYYMMDD-HHmm.zip` (DB + รูป) เก็บ 8 ไฟล์ล่าสุด |
 | `npm run restore -- backups/<ไฟล์>.zip` | กู้คืน DB และรูปจาก backup (ปิดแอปก่อน) |
 | `npm run avatar:build` | รวม SVG ใน `public/avatar/` เป็น registry (รันเองตอน dev/build) |
+| `npm run 3d:build` / `3d:check` / `3d:render` | สร้าง / ตรวจ / render ไฟล์หุ่น 3D (ต้องมี Blender + MPFB, ดูหัวข้อหุ่น 3D) |
 
 ## Backup
 
@@ -51,6 +52,29 @@ npm run dev
 ## หุ่น 2D
 
 ไฟล์ SVG อยู่ใน `public/avatar/` (viewBox `0 0 400 900`, class ที่ใช้ได้: `fill-primary`, `fill-secondary`, `fill-sole`, `fill-stitch`, `av-line`) แก้ไฟล์แล้ว `npm run avatar:build` หรือรีสตาร์ต dev
+
+## หุ่น 3D
+
+หน้าแต่งตัวมีสวิตช์ 2D / 3D (จำค่าไว้ในเครื่อง) · ทรงที่ยังไม่มีโมเดล 3D แสดงหุ่น 2D แทน และมีแถบบอกว่าชิ้นไหนยังไม่มี 3D
+หน้าลุคมีปุ่ม "ดู 3D" บนการ์ดแต่ละลุค (เปิดหน้าต่างหุ่น 3D, บนมือถือเป็นแผ่นเลื่อนจากล่าง) · ใส่ `?fps=1` ท้าย URL เพื่อดูค่า fps ที่มุมซ้ายบนของฉาก (เอาไว้ทดสอบบนมือถือ: เปิดผ่าน `http://<IP เครื่อง>:3500`)
+ไฟล์ 3D ทั้งหมดอยู่ใน `public/3d/` (commit แล้ว ไม่ต้องสร้างเองถ้าแค่ใช้แอป) · รายการทรงที่มี 3D อยู่ใน `ASSET_3D` ของ `src/db/seed-data.ts`
+
+### สร้างไฟล์ 3D ใหม่ (เมื่อแก้หรือเพิ่มทรง)
+
+1. ติดตั้ง Blender 5.2 LTS และ add-on **MPFB** (extensions.blender.org) แล้วโหลด **MakeHuman system asset pack** ผ่านแผง MPFB → Apply assets (เปิด MPFB ค้างไว้ใน Preferences)
+2. ตั้งตัวแปร `BLENDER_EXE` เป็น path ของ `blender.exe` (ดู `.env.example`) เช่น PowerShell: `$env:BLENDER_EXE = "E:\blender.exe"`
+3. รันตามลำดับ:
+
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `npm run 3d:build` | สร้าง `public/3d/body.glb`, `garments/*.glb`, `shoes/*.glb`, `manifest.json` (ทั้งหมดราว 5 นาที) · แก้ทีละทรง: `npm run 3d:build -- --only tee-crew,pants-slim` |
+| `npm run 3d:check` | ตรวจผ้าทะลุที่ 7 ขนาดตัว + พื้นรองเท้า + ส่วนสูง → `docs/phase2/CHECK_3D.md` (ต้องได้ PASS) |
+| `npm run 3d:render` | ภาพ 8 มุมของทุกทรง → `docs/phase2/renders/` (เอาไว้ตรวจด้วยตา) |
+| `npm run materials:fetch` | (ครั้งแรก) โหลด texture ผ้า CC0 ลง `art/materials/` |
+| `npm run materials:build` | texture ผ้า รองเท้า และลายกระเป๋า/ตะเข็บกางเกง → `public/3d/{materials,shoes,details}` |
+| `npm run db:seed` | อัปเดต `asset_3d` ของทรงใน DB ตาม `ASSET_3D` |
+
+รูปทรงทั้งหมดกำหนดใน `SHAPES` ของ `scripts/blender/lib/cuts.py` · ทรงใหม่จะเปิดให้ใช้ในแอปเมื่อ `3d:check` ผ่านแล้วเพิ่ม key ใน `ASSET_3D` · ที่มาและ license ของ asset: `art/LICENSES.md`
 
 ## ปัญหาที่พบบ่อย
 
